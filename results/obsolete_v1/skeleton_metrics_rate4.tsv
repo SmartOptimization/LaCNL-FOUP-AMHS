@@ -1,0 +1,5 @@
+policy	n_completed_after_warmup	mean_pickup_s	mean_delivery_s	util_balance_std	loan_count	return_violations	mean_decision_ms	wall_s
+nearest_idle	222	22.518	127.689	0.055	0	0	0.015	0.006
+longest_wait	222	22.518	127.689	0.055	0	0	0.015	0.006
+no_lending	217	71.171	177.153	0.096	0	0	0.003	0.004
+lend_lookahead	217	64.548	170.530	0.088	1	0	0.006	0.004

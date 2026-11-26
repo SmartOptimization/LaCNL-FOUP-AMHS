@@ -1,0 +1,57 @@
+% Method / protocol pipeline (human-specified TikZ line art).
+\begin{tikzpicture}[
+  font=\scriptsize\rmfamily,
+  >=Stealth,
+  line cap=round,
+  line join=round,
+  box/.style={draw=black, line width=0.5pt, fill=white, rectangle, align=center,
+              inner xsep=3.0pt, inner ysep=2.6pt, font=\scriptsize\rmfamily,
+              minimum height=1.48cm},
+  layer/.style={draw=black!65, line width=0.45pt, fill=black!3, rectangle},
+  arr/.style={line width=0.6pt, ->, shorten >=0.7pt, shorten <=0.7pt},
+]
+\colorlet{maroon}{red!70!black}
+\colorlet{navy}{blue!55!black}
+
+% Upper layer (inset so gutter arrows do not sit on the frame)
+\draw[layer] (0.55,4.20) rectangle (15.65,6.48);
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (0.70,6.28) {Upper layer: contract-net lending among bay coordinators};
+
+\node[box, text width=3.20cm] (cfp) at (2.35,5.18) {Call for proposals from borrower $C_b$\\(triggered when $C_b$ has no idle home OHT)};
+\node[box, text width=3.30cm] (bid) at (6.05,5.18) {Eligible lenders $C_k$ bid an idle home OHT\\(C2: empty queue, reserve $R=1$,\\at most one outbound loan)};
+\node[box, text width=3.30cm] (award) at (9.85,5.18) {Award the lowest bid iff it is strictly\\cheaper than the best local look-ahead\\cost, including penalty $\lambda$ (C3)};
+\node[box, text width=3.20cm] (ret) at (13.65,5.18) {Execute the FOUP move; empty return\\to a home stocker; check the return\\deadline (C4)};
+
+\draw[arr] (cfp) -- (bid);
+\draw[arr] (bid) -- (award);
+\draw[arr] (award) -- (ret);
+
+% Lower layer
+\draw[layer] (0.55,0.72) rectangle (15.65,3.35);
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (0.70,3.16) {Lower layer: look-ahead assignment in each home bay};
+
+\node[box, text width=3.20cm] (arr) at (2.35,1.88) {FOUP request $r=(o,d,t_{\mathrm{arr}})$\\arrives at the origin-bay\\coordinator $C_b$};
+\node[box, text width=3.30cm] (cand) at (6.05,1.88) {Local candidates: currently idle\\home OHTs, and home OHTs that\\become free within $T_{\mathrm{la}}=90$\,s (C5)};
+\node[box, text width=3.30cm] (cost) at (9.85,1.88) {Cost $c(v,r)=t_{\eta}(v,o)-t_{\mathrm{arr}}$\\$+\lambda\cdot\mathbf{1}[v\text{ is a loan}]$, $\lambda=40$\,s;\\at most one reservation per vehicle};
+\node[box, text width=3.20cm] (asn) at (13.65,1.88) {Select the lowest-cost finite\\candidate. The estimate $t_{\eta}$ is a\\static shortest path in all models};
+
+\draw[arr] (arr) -- (cand);
+\draw[arr] (cand) -- (cost);
+\draw[arr] (cost) -- (asn);
+
+\node[font=\tiny\rmfamily, text=black!75, anchor=west] at (0.70,0.88)
+  {If an idle home OHT exists, $C_b$ assigns locally and does not issue a CFP.};
+
+% Red hook in the left gutter, below the lower frame, then up.
+\draw[maroon, line width=0.7pt]
+  (asn.south) -- ++(0,-0.18) -- (13.65,0.48) -- (0.22,0.48) -- (0.22,5.18) -- (cfp.west);
+\draw[maroon, line width=0.7pt, ->, shorten >=0.6pt] (0.40,5.18) -- (cfp.west);
+\node[font=\tiny\rmfamily, maroon, fill=white, inner sep=1.3pt] at (7.10,0.48) {if no idle home OHT};
+
+% Blue hook: award and cost are aligned, so drop vertically in the gap.
+\draw[arr, navy, line width=0.7pt] (award.south) -- (cost.north);
+\node[font=\tiny\rmfamily, navy, fill=black!3, inner sep=1.3pt, anchor=west] at (10.15,3.78) {loaned $v$ is scored in $c(v,r)$};
+
+\node[anchor=west, font=\scriptsize\rmfamily] at (0.22,-0.08)
+  {Recorded outcomes: pickup and delivery times, loan count, return-deadline violations, loan-overlap wait, rail-queue delay, and decision time.};
+\end{tikzpicture}

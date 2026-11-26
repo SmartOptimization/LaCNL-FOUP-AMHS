@@ -1,0 +1,40 @@
+{
+  "unofficial": true,
+  "not_hong2022_published_results": true,
+  "episodes": 3,
+  "horizon": 400.0,
+  "warmup": 40.0,
+  "rate": 10.0,
+  "seed0": 1,
+  "travel": "static",
+  "layout_dir": "data/reduced",
+  "wall_s": 0.19901032199959445,
+  "n_updates": 177,
+  "episodes_log": [
+    {
+      "episode": 0,
+      "seed": 1,
+      "mean_pickup_s": 52.84453608004799,
+      "n_completed_after_warmup": 67,
+      "n_updates": 73,
+      "wall_s": null
+    },
+    {
+      "episode": 1,
+      "seed": 2,
+      "mean_pickup_s": 34.253364109040604,
+      "n_completed_after_warmup": 43,
+      "n_updates": 119,
+      "wall_s": null
+    },
+    {
+      "episode": 2,
+      "seed": 3,
+      "mean_pickup_s": 50.412209696895474,
+      "n_completed_after_warmup": 49,
+      "n_updates": 177,
+      "wall_s": null
+    }
+  ],
+  "weights_path": "/workspace/amhs-cscwd-bay-lending/results/smoke_hong2022_ql_r6_weights.json"
+}

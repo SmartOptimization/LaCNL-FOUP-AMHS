@@ -1,0 +1,125 @@
+{
+  "policy": "lend_lookahead",
+  "rate_per_min": 10.0,
+  "seed": 1,
+  "horizon_s": 3600.0,
+  "warmup_s": 300.0,
+  "hashseeds": [
+    "0",
+    "1"
+  ],
+  "travels": [
+    "static",
+    "rail_capacity",
+    "zcu"
+  ],
+  "cells": [
+    {
+      "travel_mode": "static",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "static",
+          "mean_pickup_s": 251.90163470174568,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 357.6954712208565,
+          "n_rail_waits": 0,
+          "mean_block_wait_s": 0.0,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        },
+        "1": {
+          "policy": "lend_lookahead",
+          "travel_mode": "static",
+          "mean_pickup_s": 251.90163470174568,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 357.6954712208565,
+          "n_rail_waits": 0,
+          "mean_block_wait_s": 0.0,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        }
+      },
+      "match": true,
+      "diffs": []
+    },
+    {
+      "travel_mode": "rail_capacity",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "rail_capacity",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        },
+        "1": {
+          "policy": "lend_lookahead",
+          "travel_mode": "rail_capacity",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        }
+      },
+      "match": true,
+      "diffs": []
+    },
+    {
+      "travel_mode": "zcu",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "zcu",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        },
+        "1": {
+          "policy": "lend_lookahead",
+          "travel_mode": "zcu",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false
+        }
+      },
+      "match": true,
+      "diffs": []
+    }
+  ],
+  "ok": true,
+  "mismatches": []
+}

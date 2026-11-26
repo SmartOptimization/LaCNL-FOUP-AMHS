@@ -1,0 +1,38 @@
+{
+  "label": "UNOFFICIAL prototype weights for this SimPy skeleton",
+  "not_hong2022_published_weights": true,
+  "weights_version": 2,
+  "feature_names": [
+    "bias",
+    "empty_eta_s",
+    "same_origin_bay",
+    "same_home_bay",
+    "reserved",
+    "busy_soon_free"
+  ],
+  "weights": [
+    -5.7537053198775565,
+    0.3371121537705592,
+    11.51174927090377,
+    -1.8330641816300863,
+    -5.0,
+    -7.959183256517424
+  ],
+  "alpha": 0.01,
+  "gamma": 0.0,
+  "epsilon": 0.1,
+  "weight_clip": 50.0,
+  "eta_scale_s": 60.0,
+  "training_note": "v1 unofficial weights exploded without feature scaling; v2 scales eta and clips updates. Still unofficial.",
+  "n_updates": 177,
+  "citation": "Hong, Hwang, and Jang, IEEE TSM 35(3):385-396, 2022, doi:10.1109/TSM.2022.3168702",
+  "reproduced": [
+    "Linear Q-learning vehicle assignment under this skeleton"
+  ],
+  "not_reproduced": [
+    "Authors' route-guidance policy",
+    "Authors' industrial layout and traffic",
+    "Authors' feature list, hyperparameters, and trained weights",
+    "Any published numerical result from Hong et al. 2022"
+  ]
+}

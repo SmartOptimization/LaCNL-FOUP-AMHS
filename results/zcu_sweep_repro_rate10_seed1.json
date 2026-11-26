@@ -1,0 +1,64 @@
+{
+  "zcu_reps": [
+    {
+      "mean_pickup_s": 279.010546650699,
+      "mean_delivery_s": 384.9013937689575,
+      "mean_block_wait_s": 0.18901700380751651,
+      "n_rail_waits": 284,
+      "total_block_s": 112.65616798226463,
+      "loan_count": 24,
+      "n_hold_while_wait": 359,
+      "n_cycle_guard": 0,
+      "n_completed_after_warmup": 562,
+      "return_violations": 0,
+      "deadlock": false,
+      "wall_s": 0.9574549490062054,
+      "rep": 0
+    },
+    {
+      "mean_pickup_s": 279.010546650699,
+      "mean_delivery_s": 384.9013937689575,
+      "mean_block_wait_s": 0.18901700380751651,
+      "n_rail_waits": 284,
+      "total_block_s": 112.65616798226463,
+      "loan_count": 24,
+      "n_hold_while_wait": 359,
+      "n_cycle_guard": 0,
+      "n_completed_after_warmup": 562,
+      "return_violations": 0,
+      "deadlock": false,
+      "wall_s": 0.9721292360045481,
+      "rep": 1
+    },
+    {
+      "mean_pickup_s": 279.010546650699,
+      "mean_delivery_s": 384.9013937689575,
+      "mean_block_wait_s": 0.18901700380751651,
+      "n_rail_waits": 284,
+      "total_block_s": 112.65616798226463,
+      "loan_count": 24,
+      "n_hold_while_wait": 359,
+      "n_cycle_guard": 0,
+      "n_completed_after_warmup": 562,
+      "return_violations": 0,
+      "deadlock": false,
+      "wall_s": 0.9416728689975571,
+      "rep": 2
+    }
+  ],
+  "rail_capacity_now": {
+    "mean_pickup_s": 279.010546650699,
+    "mean_delivery_s": 384.9013937689575,
+    "mean_block_wait_s": 0.18901700380751532,
+    "n_rail_waits": 284,
+    "total_block_s": 112.65616798226463,
+    "loan_count": 24,
+    "n_hold_while_wait": 0,
+    "n_cycle_guard": 0,
+    "n_completed_after_warmup": 562,
+    "return_violations": 0,
+    "deadlock": false,
+    "wall_s": 0.22205831698374823
+  },
+  "note": "reproducibility check only; not a paper table; did not write sweep_*"
+}

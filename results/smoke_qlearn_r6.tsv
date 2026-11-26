@@ -1,0 +1,2 @@
+policy	rate_per_min	seed	n_requests_in_window	n_completed_after_warmup	n_unfinished_in_window	mean_pickup_s	mean_delivery_s	loan_count	return_violations	mean_decision_ms	wall_s	layout_dir
+qlearn_assign	10.000	1	95	95	0	77.083	185.717	0	0	0.035	0.005	/workspace/amhs-cscwd-bay-lending/data/reduced

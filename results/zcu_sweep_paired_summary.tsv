@@ -1,0 +1,6 @@
+rate_per_min	n_seeds	pickup_lend_minus_ablation_s_mean	pickup_lend_minus_ablation_s_std	pickup_lend_minus_niv_s_mean	pickup_lend_minus_niv_s_std	pickup_ablation_minus_nolend_s_mean	loan_count_mean	return_violations_mean	deadlock_any_mean	n_cycle_guard_all4_mean	n_hold_while_wait_lend_mean	n_rail_waits_lend_mean	mean_block_wait_lend_s_mean	total_block_lend_s_mean	n_unfinished_all4_mean
+4	5	-3.745	2.132	47.823	2.662	5.743	3.600	0.000	0.000	0.000	37.400	33.600	0.061	13.369	0.000
+6	5	-20.087	5.576	46.052	2.542	7.731	25.600	0.000	0.000	0.000	109.200	91.600	0.106	36.511	0.000
+8	5	-38.496	13.140	58.879	8.114	9.345	44.600	0.000	0.000	0.000	199.800	167.000	0.150	69.713	0.000
+10	5	-53.275	11.172	76.735	34.155	11.002	26.400	0.000	0.000	0.000	311.400	254.000	0.174	99.984	0.000
+12	5	-32.486	5.358	31.860	16.550	8.494	18.000	0.000	0.000	0.000	374.800	318.000	0.179	124.735	0.000

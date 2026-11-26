@@ -1,0 +1,5 @@
+policy	rate_per_min	seed	n_requests_in_window	n_completed_after_warmup	n_unfinished_in_window	mean_pickup_s	mean_delivery_s	loan_count	return_violations	mean_decision_ms	wall_s	layout_dir
+nearest_idle	10.000	1	95	95	0	72.819	181.452	0	0	0.005	0.002	/workspace/amhs-cscwd-bay-lending/data/reduced
+nearest_idle_return	10.000	1	95	95	0	144.921	253.554	0	0	0.005	0.006	/workspace/amhs-cscwd-bay-lending/data/reduced
+lend_lookahead	10.000	1	95	95	0	103.630	212.263	6	0	0.005	0.004	/workspace/amhs-cscwd-bay-lending/data/reduced
+lend_flex	10.000	1	95	95	0	98.110	206.743	11	0	0.008	0.005	/workspace/amhs-cscwd-bay-lending/data/reduced

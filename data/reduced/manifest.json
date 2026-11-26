@@ -1,0 +1,117 @@
+{
+  "source_repo": "https://github.com/kwoo-lee/SMAT2022",
+  "source_commit": "a6df7fef99745fa49cf347306abaeb4b19002169",
+  "source_excel": "data/SMAT2022/General Data/dataset 4/SMAT_2022_Model_Data_-_LVHM_E.xlsx",
+  "source_model": "dataset 4 / LVHM_E (the only model file present in the public repo on 2026-11-11)",
+  "intra_bays": [
+    "A1",
+    "A2",
+    "A3",
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "spine": "InterBay2",
+  "vehicles_per_intra_bay": 5,
+  "counts": {
+    "nodes": 852,
+    "rails": 978,
+    "rails_by_bay": {
+      "A1": 37,
+      "A2": 40,
+      "A3": 40,
+      "B1": 37,
+      "B2": 40,
+      "B3": 40,
+      "InterBay2": 744
+    },
+    "equipment": 145,
+    "equipment_by_bay": {
+      "A1": 23,
+      "A2": 25,
+      "A3": 25,
+      "B1": 20,
+      "B2": 25,
+      "B3": 27
+    },
+    "stockers_by_bay": {
+      "A1": 1,
+      "A2": 1,
+      "A3": 1,
+      "B1": 1,
+      "B2": 1,
+      "B3": 1
+    },
+    "ports": 568,
+    "ports_by_type": {
+      "EQPPort": 568
+    },
+    "vehicles": 30,
+    "vehicles_by_home_bay": {
+      "A1": 5,
+      "A2": 5,
+      "A3": 5,
+      "B1": 5,
+      "B2": 5,
+      "B3": 5
+    }
+  },
+  "graph_weakly_connected": true,
+  "units": {
+    "coordinates": "millimetres (inferred from VehicleType MAX_SPEED documented as mm/s and node spans of ~62.5e3 mm intra-bay / ~300e3 mm interbay)",
+    "vehicle_max_speed_mm_s": 1500,
+    "vehicle_acceleration_mm_s2": 2000,
+    "vehicle_deceleration_mm_s2": 3000,
+    "vehicle_size_mm": 784,
+    "min_distance_mm": 125
+  },
+  "omitted_from_source_file": {
+    "intra_bays": [
+      "A10",
+      "A11",
+      "A12",
+      "A13",
+      "A14",
+      "A15",
+      "A16",
+      "A17",
+      "A18",
+      "A19",
+      "A20",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B16",
+      "B17",
+      "B18",
+      "B19",
+      "B20",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9"
+    ],
+    "interbays": [
+      "InterBay1",
+      "InterBay3"
+    ],
+    "track_buffers": "LSTB/RSTB/UTB not on a junction rail of a kept intra-bay",
+    "vehicles": "remaining source vehicles in the six bays, and all vehicles in other bays"
+  },
+  "repo_gaps": [
+    "Only dataset 4 (LVHM_E) Excel is in the GitHub repository; HVLM, LVHM, and HVLM_E workbooks named in README.md are absent.",
+    "SMT2020 process, route, and release tables are not in the repository.",
+    "Pinokio_Demo.exe / PinokioGuide named in README.md are not in the repository."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "aborted": false,
+  "abort_reason": "",
+  "wall_s": 67.65573256200878,
+  "mem_available_start_kib": 6695184,
+  "mem_available_end_kib": 6774680,
+  "mem_available_min_kib": 6140432,
+  "mem_available_min_gib": 5.8559722900390625,
+  "peak_rss_kib": 154352,
+  "n_runs_finished": 100,
+  "n_runs_planned": 100,
+  "travel_mode": "zcu",
+  "horizon_s": 3600.0,
+  "warmup_s": 300.0,
+  "rates": [
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "policies": [
+    "nearest_idle",
+    "no_lending",
+    "lookahead_no_lending",
+    "lend_lookahead"
+  ],
+  "command": "nice -n 15 .venv/bin/python scripts/run_zcu_sweep.py",
+  "protected_hash_changes": {},
+  "hashes_after": {
+    "sweep_congestion_paired.json": "63eb7e32ff84fccb44b4ffb91abf26d6743d464fd5d33b8f231a7eebd1fc6252",
+    "sweep_congestion_paired_summary.json": "e57994fa7db40858c76c8957f8189a5343822519d613ad8b0f61bab5d6c996a3",
+    "sweep_congestion_raw.json": "b9a72982f42f8c59c8e91a0f57e3d04b53079a2b0699e152fd62ade2e814a699",
+    "sweep_congestion_summary.json": "31c4be18bc13295a50cfdb7fb16041b5668a433402264292e036ffbe6949aa3c",
+    "sweep_paired.json": "1607752f06dd8a971354896971c2693f7ad37549cb6fe8da8d082b61b213d423",
+    "sweep_paired_summary.json": "057a8b76009d832e8efbfc7b9cd5d38d39a1deac3d5d7b549d8dbd59bf7c8a43",
+    "sweep_raw.json": "21c564376b1b9d44415a4f72acefeb0f0a768fcbe0e67e32fbaf75adbd213b92",
+    "sweep_summary.json": "cd83644dd5e02dbb599eb0955caabd56a4e47dd185d300a28b8e793b8d7da145",
+    "sweep_congestion_paired_summary.tsv": "45136218848d22dc3e3de655208bebf90cb5d7fcf271062a5ba6ffd678c33763",
+    "sweep_congestion_summary.tsv": "79ca77bce079c161ec35d65021e7bb98c89b9faab1feff4b7b2c7e53277674b9",
+    "sweep_paired_summary.tsv": "4a73d2fdbff41ddfe7f4cc30667026042a52dd3f232cb87401d3850d48473f18",
+    "sweep_summary.tsv": "4c740f2fabf1ed49d535519c6aedb6fd45d04cb879a1d41e8f543e9d19055f72",
+    "sweep_congestion_summary.md": "f9c9103c6cfd797a4bed00a1f9bac0777d6ff768831b4bc19103b205c3139073",
+    "sweep_summary.md": "5fc71636b6d41f9516e057f9213bea5489255e3b36643cef346af87eeadfd57b",
+    "ablation_rate10_seed1.json": "9b3ae185be6e9df53162ce9851a8f4d7534a244ba3794a461f7985740b3e0bce",
+    "ablation_rate10_seed1.tsv": "c45c77817e6e548c569724677683a5a1fd8e18e5fc7608930996efe870bef48e",
+    "ablation_rate4_seed1.json": "154756d08437e9af668b992feeb7b14b3ca8ea380bcfb447c4d384ee0163f115",
+    "ablation_rate4_seed1.tsv": "ddcd799688aaf6f9b9d4b72ffbf5d21c0c678beec2acb47dc641e4b466399627"
+  },
+  "n_deadlocks": 0,
+  "n_unfinished_runs": 0,
+  "n_cycle_guard_total": 0,
+  "n_hold_while_wait_total": 19829
+}

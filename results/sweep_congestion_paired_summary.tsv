@@ -1,0 +1,6 @@
+rate_per_min	n_seeds	pickup_lend_minus_ablation_s_mean	pickup_lend_minus_ablation_s_std	pickup_lend_minus_niv_s_mean	pickup_lend_minus_niv_s_std	pickup_ablation_minus_nolend_s_mean	loan_count_mean	return_violations_mean	mean_block_wait_lend_s_mean
+4	5	-3.745	2.132	47.823	2.662	5.743	3.600	0.000	0.061
+6	5	-20.087	5.576	46.052	2.542	7.731	25.600	0.000	0.106
+8	5	-37.165	13.868	60.210	7.105	9.345	43.200	0.000	0.140
+10	5	-49.194	12.606	80.816	33.878	11.002	29.000	0.000	0.182
+12	5	-27.808	4.116	36.537	12.494	8.494	18.800	0.000	0.189

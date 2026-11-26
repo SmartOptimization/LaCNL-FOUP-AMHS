@@ -1,0 +1,6 @@
+policy	rate_per_min	seed	n_requests_in_window	n_completed_after_warmup	n_unfinished_in_window	mean_pickup_s	mean_delivery_s	util_balance_std	loan_count	return_violations	n_exposed_to_loan	mean_pickup_exposed_s	mean_pickup_unexposed_s	lender_extra_wait_s	mean_decision_ms	wall_s
+nearest_idle	4.000	1	228	228	0	22.508	128.256	0.055	0	0	0	nan	22.508	nan	0.018	0.007
+longest_wait	4.000	1	228	228	0	22.508	128.256	0.055	0	0	0	nan	22.508	nan	0.015	0.006
+no_lending	4.000	1	228	228	0	72.774	178.522	0.096	0	0	0	nan	72.774	nan	0.002	0.004
+lookahead_no_lending	4.000	1	228	228	0	78.108	183.856	0.110	0	0	0	nan	78.108	nan	0.004	0.004
+lend_lookahead	4.000	1	228	228	0	72.426	178.174	0.089	6	0	14	59.368	73.280	-13.913	0.006	0.005

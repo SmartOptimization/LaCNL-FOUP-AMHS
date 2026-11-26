@@ -1,0 +1,414 @@
+{
+  "ok": true,
+  "mismatches": [],
+  "cells": [
+    {
+      "kind": "rate10_seed1",
+      "travel": "static",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "static",
+          "mean_pickup_s": 251.90163470174568,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 357.6954712208565,
+          "n_rail_waits": 0,
+          "mean_block_wait_s": 0.0,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 0.0,
+          "n_hold_while_wait": 0
+        },
+        "7": {
+          "policy": "lend_lookahead",
+          "travel_mode": "static",
+          "mean_pickup_s": 251.90163470174568,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 357.6954712208565,
+          "n_rail_waits": 0,
+          "mean_block_wait_s": 0.0,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 0.0,
+          "n_hold_while_wait": 0
+        }
+      },
+      "vs_official": {
+        "mean_pickup_s": {
+          "rerun": 251.90163470174568,
+          "official": 251.90163470174568,
+          "match": true
+        },
+        "loan_count": {
+          "rerun": 23,
+          "official": 23,
+          "match": true
+        },
+        "n_completed_after_warmup": {
+          "rerun": 562,
+          "official": 562,
+          "match": true
+        },
+        "n_unfinished_in_window": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "return_violations": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "mean_delivery_s": {
+          "rerun": 357.6954712208565,
+          "official": 357.6954712208565,
+          "match": true
+        },
+        "n_rail_waits": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "mean_block_wait_s": {
+          "rerun": 0.0,
+          "official": 0.0,
+          "match": true
+        },
+        "n_cycle_guard": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "deadlock": {
+          "rerun": false,
+          "official": false,
+          "match": true
+        }
+      },
+      "ok": true
+    },
+    {
+      "kind": "rate10_seed1",
+      "travel": "rail_capacity",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "rail_capacity",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 114.73884311944019,
+          "n_hold_while_wait": 0
+        },
+        "7": {
+          "policy": "lend_lookahead",
+          "travel_mode": "rail_capacity",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 114.73884311944019,
+          "n_hold_while_wait": 0
+        }
+      },
+      "vs_official": {
+        "mean_pickup_s": {
+          "rerun": 276.2091514820907,
+          "official": 276.2091514820907,
+          "match": true
+        },
+        "loan_count": {
+          "rerun": 23,
+          "official": 23,
+          "match": true
+        },
+        "n_completed_after_warmup": {
+          "rerun": 562,
+          "official": 562,
+          "match": true
+        },
+        "n_unfinished_in_window": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "return_violations": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "mean_delivery_s": {
+          "rerun": 382.0878683716808,
+          "official": 382.0878683716808,
+          "match": true
+        },
+        "n_rail_waits": {
+          "rerun": 288,
+          "official": 288,
+          "match": true
+        },
+        "mean_block_wait_s": {
+          "rerun": 0.19272283145373517,
+          "official": 0.19272283145373517,
+          "match": true
+        },
+        "n_cycle_guard": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "deadlock": {
+          "rerun": false,
+          "official": false,
+          "match": true
+        }
+      },
+      "ok": true
+    },
+    {
+      "kind": "rate10_seed1",
+      "travel": "zcu",
+      "by_hashseed": {
+        "0": {
+          "policy": "lend_lookahead",
+          "travel_mode": "zcu",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 114.73884311944019,
+          "n_hold_while_wait": 347
+        },
+        "7": {
+          "policy": "lend_lookahead",
+          "travel_mode": "zcu",
+          "mean_pickup_s": 276.2091514820907,
+          "loan_count": 23,
+          "n_completed_after_warmup": 562,
+          "n_unfinished_in_window": 0,
+          "return_violations": 0,
+          "mean_delivery_s": 382.0878683716808,
+          "n_rail_waits": 288,
+          "mean_block_wait_s": 0.19272283145373517,
+          "n_cycle_guard": 0,
+          "deadlock": false,
+          "total_block_s": 114.73884311944019,
+          "n_hold_while_wait": 347
+        }
+      },
+      "vs_official": {
+        "mean_pickup_s": {
+          "rerun": 276.2091514820907,
+          "official": 276.2091514820907,
+          "match": true
+        },
+        "loan_count": {
+          "rerun": 23,
+          "official": 23,
+          "match": true
+        },
+        "n_completed_after_warmup": {
+          "rerun": 562,
+          "official": 562,
+          "match": true
+        },
+        "n_unfinished_in_window": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "return_violations": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "mean_delivery_s": {
+          "rerun": 382.0878683716808,
+          "official": 382.0878683716808,
+          "match": true
+        },
+        "n_rail_waits": {
+          "rerun": 288,
+          "official": 288,
+          "match": true
+        },
+        "mean_block_wait_s": {
+          "rerun": 0.19272283145373517,
+          "official": 0.19272283145373517,
+          "match": true
+        },
+        "n_cycle_guard": {
+          "rerun": 0,
+          "official": 0,
+          "match": true
+        },
+        "deadlock": {
+          "rerun": false,
+          "official": false,
+          "match": true
+        }
+      },
+      "ok": true
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "static",
+      "seed": 1,
+      "ok": true,
+      "diffs": [],
+      "pickup": 251.90163470174568,
+      "loans": 23
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "static",
+      "seed": 2,
+      "ok": true,
+      "diffs": [],
+      "pickup": 206.48680002813262,
+      "loans": 32
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "static",
+      "seed": 3,
+      "ok": true,
+      "diffs": [],
+      "pickup": 139.48287678853026,
+      "loans": 33
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "static",
+      "seed": 4,
+      "ok": true,
+      "diffs": [],
+      "pickup": 184.53044655572614,
+      "loans": 21
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "static",
+      "seed": 5,
+      "ok": true,
+      "diffs": [],
+      "pickup": 177.5830440569682,
+      "loans": 32
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "rail_capacity",
+      "seed": 1,
+      "ok": true,
+      "diffs": [],
+      "pickup": 276.2091514820907,
+      "loans": 23
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "rail_capacity",
+      "seed": 2,
+      "ok": true,
+      "diffs": [],
+      "pickup": 214.42847894118597,
+      "loans": 32
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "rail_capacity",
+      "seed": 3,
+      "ok": true,
+      "diffs": [],
+      "pickup": 164.65016962988364,
+      "loans": 28
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "rail_capacity",
+      "seed": 4,
+      "ok": true,
+      "diffs": [],
+      "pickup": 192.57283301796517,
+      "loans": 25
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "rail_capacity",
+      "seed": 5,
+      "ok": true,
+      "diffs": [],
+      "pickup": 190.8694516136576,
+      "loans": 29
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "zcu",
+      "seed": 1,
+      "ok": true,
+      "diffs": [],
+      "pickup": 276.2091514820907,
+      "loans": 23
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "zcu",
+      "seed": 2,
+      "ok": true,
+      "diffs": [],
+      "pickup": 214.42847894118597,
+      "loans": 32
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "zcu",
+      "seed": 3,
+      "ok": true,
+      "diffs": [],
+      "pickup": 164.65016962988364,
+      "loans": 28
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "zcu",
+      "seed": 4,
+      "ok": true,
+      "diffs": [],
+      "pickup": 192.57283301796517,
+      "loans": 25
+    },
+    {
+      "kind": "rate10_five_seed",
+      "travel": "zcu",
+      "seed": 5,
+      "ok": true,
+      "diffs": [],
+      "pickup": 190.8694516136576,
+      "loans": 29
+    }
+  ]
+}
