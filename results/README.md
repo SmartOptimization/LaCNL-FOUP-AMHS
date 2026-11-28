@@ -85,3 +85,15 @@ This is an intermediate model (rail FIFO resources, no hold-and-wait spillback, 
 in the paper and are not a substitute for a 5×5 sweep. See
 `notes/06-zcu-model.md`. Existing `sweep_*` and `ablation_*` tables were not
 modified when this file was added.
+
+## Current paper sources (added 2026-11-28)
+
+The 6-page official draft uses, in addition to the historical `det_sweep_*` R6 files:
+
+- `full_reprobe.json` — Table I (500-OHT)
+- `review_full_ablation_raw.json`, `review_t33_*`, `review_t35_pr_stationary_raw.json` — Table II and matched-return / lookahead ablations
+- `review_r6_raw.json` and `review_t37_audit_r6_raw.json` — Table III demand-driven family and Rule-B Late/Cmd
+- `review_t35_hotspot_raw.json` and `review_t37_audit_hotspot_raw.json` — Table IV
+- `review_t36_fixed_hotspot_raw.json`, `review_t36_visibility_raw.json` — fixed-hotspot and preview-visibility controls
+
+Do not overwrite these files or `det_sweep_*`. See the repository README for the full mapping.

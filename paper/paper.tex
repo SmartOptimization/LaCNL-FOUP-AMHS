@@ -19,15 +19,17 @@
 \SetAlCapNameFnt{\footnotesize}
 \SetAlgoNlRelativeSize{0}
 \DontPrintSemicolon
-\SetAlgoSkip{smallskip}
+\SetAlgoSkip{}
+\SetAlCapSkip{1pt}
 % Balance the last page's columns (camera-ready typography).
 % flushend did not split the IEEEtran bibliography; pbalance[safe] shrinks the
 % first column from the previous aux pass.
 \usepackage[safe]{pbalance}
-\setlength{\textfloatsep}{6pt plus 2pt minus 3pt}
-\setlength{\dbltextfloatsep}{6pt plus 2pt minus 3pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\usepackage{placeins}
+\setlength{\textfloatsep}{4pt plus 1pt minus 2pt}
+\setlength{\dbltextfloatsep}{4pt plus 1pt minus 2pt}
+\setlength{\floatsep}{3pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3pt plus 1pt minus 1pt}
 \setlength{\intextsep}{5pt plus 2pt minus 2pt}
 \setlength{\abovecaptionskip}{3pt}
 \setlength{\belowcaptionskip}{0pt}
@@ -38,21 +40,21 @@
 
 \begin{document}
 
-\title{Look-ahead Contract-Net Lending\\
-for FOUP Dispatching in Semiconductor AMHS}
+\title{Demand-Driven Contract-Net Lending\\
+for Cooperative OHT Dispatching\\
+in Semiconductor AMHS}
 
 \author{
 \IEEEauthorblockN{Ding Junwen}
 \IEEEauthorblockA{School of Computer Science\\
 Huazhong University of Science and Technology\\
 Wuhan, China}
-% Author block is for this working draft only; prepare a blinded copy before EasyChair upload if required.
 }
 
 \maketitle
 
 \begin{abstract}
-Overhead hoist transport (OHT) vehicles move front-opening unified pods (FOUPs) among tool and stocker ports in the automated material handling system (AMHS) of a 300\,mm wafer fab. Home-bay jurisdiction leaves vehicles idle in one area when demand is uneven, while a fully shared fleet removes a boundary that many fabs keep. Prior dispatching work improves assignment and routing but does not specify an interpretable contract for borrowing a vehicle across bays. We propose Look-ahead Contract-Net Lending (LaCNL), a hierarchical protocol among bay coordinators: look-ahead local assignment plus a contract-net lending layer with a reserve, an empty-queue bid rule, a one-loan cap, a lending penalty, a mandatory empty return, and a return deadline. On a documented reduced extract of the public SMAT2022 LVHM-E layout (six intra-bays, InterBay2 loop, 30 OHTs) with labelled synthetic FOUP demand, we compare a shared-fleet nearest-idle rule, myopic home-bay assignment, a look-ahead-without-lending ablation, and LaCNL, under static travel, rail-capacity queueing, and a hold-and-wait occupancy check. At 10 requests per minute, LaCNL reduces mean pickup versus the ablation by 59.8\,s (23.7\%, static) and 49.5\,s (19.2\%, rail-capacity); the reduction appears in every rate cell, whereas look-ahead alone does not improve on myopic assignment in 14 of 15 cells. A shared fleet that never returns home remains a tighter bound (closest gap $+12.6$\,s at 12 requests per minute, static).
+Overhead hoist transport (OHT) vehicles move front-opening unified pods (FOUPs) among tool and stocker ports in a 300\,mm wafer-fab automated material handling system (AMHS). Under a bay-level fleet-ownership regime, a local surplus can leave vehicles idle while another bay waits. This paper proposes demand-driven Look-ahead Contract-Net Lending (LaCNL), a jurisdiction-preserving contract-net among bay coordinators. Local work is assigned by look-ahead, loans are awarded through a contract-net, and a borrowed vehicle may keep serving the borrower until the home bay would otherwise go short, when a loaded recall or an empty return is commanded. This demand-driven stay-and-recall rule cuts empty repositioning after loaned deliveries while retaining local ownership and a reserve. On documented 30-OHT and 500-OHT extracts of the public SMAT2022 LVHM-E testbed, a matched-rigid ablation that isolates the return rule reduces mean pickup by $40.3$\%--$52.1$\% at 60 to 100 requests per minute on the 500-OHT extract, and the empty-travel ratio falls from $0.461$ to $0.201$. The experiments further show that the value of future-request information depends on how demand is distributed and on whether that information is used for local reservation or for anticipatory recall.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -61,239 +63,243 @@ Semiconductor AMHS, OHT dispatching, FOUP transport, contract-net protocol, bay 
 
 \section{Introduction}
 
-An automated material handling system (AMHS) in a 300\,mm semiconductor fab is built around overhead hoist transport (OHT) vehicles that carry front-opening unified pods (FOUPs) on ceiling rails among process-tool ports, stockers, and (when present) track buffers~\cite{Agrawal2006,Lee2022}. Dispatching---which idle or soon-idle vehicle should take a new transport---is usually treated separately from routing. In practice the rail network is partitioned into intra-bays served by a local fleet and one or more inter-bay spines. When a lithography bay is temporarily hotter than an etch bay, a rigid home-bay jurisdiction leaves vehicles idle in one area while FOUPs wait in another. A fully shared fleet can remove that imbalance, but it also removes an organisational boundary that many fabs keep for control, accountability, and return-to-home parking.
+An automated material handling system in a 300\,mm semiconductor fab moves FOUPs on ceiling rails among process tool ports, stockers, and, when they exist, track buffers~\cite{Agrawal2006,Lee2022}. Dispatching, that is, which idle or soon idle vehicle should take a new transport, is usually treated separately from routing. In practice the rail network is partitioned into intra-bays served by a local fleet and one or more inter-bay spines. When one bay is temporarily hotter than another, a rigid home-bay rule leaves vehicles idle in one area while FOUPs wait in another. This paper studies a bay-level fleet-ownership regime that retains local control and return-to-home parking, and asks under what contract one coordinator may lend an OHT to another, and whether that contract improves pickup once jurisdiction is kept. We treat Look-ahead Contract-Net Lending (LaCNL) as a coordination mechanism among bay coordinators: look-ahead assignment of home vehicles, a contract-net loan~\cite{Smith1980,Benzoni2023}, and a demand-driven return that is commanded only when the home bay would otherwise go short. The contributions are as follows.
 
-This paper asks a cooperative-work question rather than a purely centralised scheduling one: \emph{under what contract may one bay coordinator lend an OHT to another, and does that protocol improve FOUP pickup once the local assignment rule is held fixed?} Each intra-bay has a coordinator that queues origin-local FOUP requests and manages a home fleet. The proposed method, Look-ahead Contract-Net Lending (LaCNL), has two layers. The lower layer assigns a request to a currently idle or soon-free home vehicle with a look-ahead cost, following the information structure of Benzoni, Yugma, and Bect~\cite{Benzoni2023}. The upper layer is a contract-net lending protocol~\cite{Smith1980}: a call for proposals, a reserve that protects the lender, an additive lending penalty, a mandatory empty return, and a return deadline. No multi-agent reinforcement learning is trained, and no new conflict-free router is proposed.
-
-The experimental claims are deliberately conservative. A first simulator skeleton produced a large pickup-time gap at 10 requests per minute that looked favourable to lending; diagnosis showed that look-ahead could overlap two missions on the same vehicle. After a single-reservation fix, a look-ahead-without-lending ablation was run on the same streams, which is required before attributing any improvement to \emph{lending} rather than to look-ahead. Section~\ref{sec:exp} reports that look-ahead alone does not improve on myopic home-bay assignment, whereas LaCNL reduces mean pickup at several request rates, with a remaining gap to a shared fleet that never returns home. The same qualitative comparisons hold under an intermediate rail-capacity queueing model and a hold-and-wait occupancy check on the same one-rail zones, which are not a substitute for a full zone-control study.
-
-The contributions are as follows.
 \begin{itemize}
-\item Look-ahead Contract-Net Lending (LaCNL): a contract-net among jurisdictional bay coordinators, with a one-vehicle reserve, empty-queue bidding, a one-loan cap, a lending penalty, a mandatory empty return, and a return deadline, together with a look-ahead local assignment layer in the spirit of~\cite{Benzoni2023}.
-\item An ablation of LaCNL that keeps the same look-ahead candidates and cost but forbids lending, so that pickup reductions can be attributed to the contract rather than to look-ahead alone.
-\item An evaluation on a documented reduced SMAT2022 LVHM-E extract (six intra-bays, InterBay2, 30 OHTs) with labelled synthetic FOUP demand, against a shared-fleet nearest-idle rule, myopic home-bay assignment, and the look-ahead ablation, under static travel, rail-capacity queueing, and a hold-and-wait occupancy check.
-\item Official results: LaCNL reduces mean pickup in every rate cell, by 59.8\,s (static) and 49.5\,s (rail-capacity) at 10 requests per minute, while look-ahead alone does not improve on myopic assignment in 14 of 15 cells; a shared fleet that never returns home remains tighter (closest gap $+12.6$\,s at 12 requests per minute, static).
+\item We propose a jurisdiction-preserving contract-net lending protocol among bay coordinators, in which vehicle ownership, temporary use, a local reserve, and recall responsibility are decided together rather than by a fully shared pool.
+\item The protocol uses demand-driven stay-and-recall: a loaned vehicle may keep serving the borrower until the home bay would otherwise go short, and is then commanded to a loaded recall or an empty return, which cuts the empty repositioning caused by a rigid return after every loaned delivery.
+\item Experiments on documented 30-OHT and 500-OHT extracts of the public SMAT2022 testbed compare the protocol with a matched-rigid ablation, report empty-travel and local-service metrics, and examine how future-request lookahead is used for reserve and recall, with a nearest-idle shared fleet (NIV) as an unrestricted fleet-sharing reference.
 \end{itemize}
 
 \section{Related Work}
 
-Agrawal and Heragu~\cite{Agrawal2006} survey automated material handling in 300\,mm fabs and document the intra-bay / inter-bay organisation of unified FOUP transport that we take as given. OHT dispatching itself has been studied with both learning and optimisation. Hong, Hwang, and Jang~\cite{Hong2022} describe a practical Q-learning allocator that scores vehicles under live traffic at a scale of hundreds of vehicles. Benzoni, Yugma, and Bect~\cite{Benzoni2023} argue that assigning only currently idle vehicles is not enough: a look-ahead dispatcher should also use the time at which a busy vehicle will become free, and, in their industrial setting, information about upcoming lots. They formulate a mixed-integer model and develop heuristics. Li and Jin~\cite{Li2025} study multi-objective dispatching for inter-bay AMHS with a Takagi--Sugeno fuzzy learning rule.
+Agrawal and Heragu~\cite{Agrawal2006} survey 300\,mm AMHS and document the intra-bay and inter-bay organisation of unified FOUP transport. OHT dispatching has since been studied with both learning and optimisation. Hong, Hwang, and Jang~\cite{Hong2022} describe a practical Q-learning allocator at a scale of hundreds of vehicles. Benzoni, Yugma, and Bect~\cite{Benzoni2023} argue that a dispatcher should look ahead to the time when a busy vehicle will become free, and, in their setting, to upcoming lots. Li and Jin~\cite{Li2025} study multi-objective inter-bay dispatching with a Takagi--Sugeno fuzzy learning rule.
 
-Closer to a cooperative decomposition, Chou, Chiu, and Hsu~\cite{Chou2025} treat each production bay as a reinforcement-learning agent and train a multi-agent independent PPO policy so that idle vehicles can be sent toward bays with higher forecast demand. Ahn and Park~\cite{Ahn2021} likewise study cooperative rebalancing of idle OHTs across zones, using a graph-neural policy rather than an explicit inter-bay contract. That line of work shows that a bay- or zone-level split is a natural way to scale OHT dispatching. It does not, however, expose an interpretable contract: when a vehicle may leave its home bay, for how long, and under which reserve the lender may refuse. A longer-standing use of the contract-net protocol~\cite{Smith1980} in inter-bay AMHS is the vehicle-initiated design of Wang, Lin, and Weigert~\cite{Wang2007}, in which transporters solicit bids from candidate cassette moves. The present paper keeps a bay-coordinator decomposition but reverses that direction: a borrowing coordinator issues a call for proposals for a \emph{vehicle}, lenders bid only under explicit reserve and return rules, and a look-ahead cost includes an explicit loan penalty. No policy is trained.
+Closer to a cooperative split, Chou, Chiu, and Hsu~\cite{Chou2025} treat each production bay as a reinforcement learning agent that sends idle vehicles toward higher forecast demand. Ahn and Park~\cite{Ahn2021} rebalance idle OHTs across zones with a graph neural policy. That line of work shows that a bay or zone split is a natural way to scale dispatching, but it does not expose an interpretable contract: when a vehicle may leave home, for how long, and under which reserve the lender may refuse. Wang, Lin, and Weigert~\cite{Wang2007} used the contract-net~\cite{Smith1980} in an inter-bay AMHS in the opposite direction, with transporters bidding on cassette moves. Here a borrowing coordinator issues a call for a vehicle, lenders bid under an explicit reserve, and the bid includes a loan penalty. Related studies examine cooperative multi-AGV handling in flexible workshops~\cite{Dong2024} and AGV pickup and delivery planning with time windows~\cite{Gao2023}. Those papers address workshop logistics rather than jurisdictional OHT lending in a 300\,mm AMHS. No policy is trained in this work.
 
-Routing and congestion control are adjacent but not the main object here. Hwang and Jang~\cite{Hwang2020} introduced Q$(\lambda)$ dynamic route guidance; Choi, Yu, and Choi~\cite{Choi2024} estimate congestion-aware travel times with a deep network; Lee \emph{et al.}~\cite{Lee2025} describe a digital-twin orchestration stack with active Q routing for large OHT fleets. Those methods could later replace the static shortest-path estimator used below. We do not claim a new conflict-free router.
+Routing and congestion control are adjacent but not the main object. Hwang and Jang~\cite{Hwang2020} introduced Q$(\lambda)$ route guidance; Choi, Yu, and Choi~\cite{Choi2024} estimate congestion aware travel times; Lee \emph{et al.}~\cite{Lee2025} describe a digital twin stack with active Q routing. Those estimators could later replace the static shortest path used below. We do not propose a new conflict free router.
 
-On instances, Kopp, Hassoun, Kalir, and M\"{o}nch~\cite{Kopp2020} released SMT2020, a modern fab operations testbed that does not include AMHS geometry. Lee, Song, Chang, and Park~\cite{Lee2022} published SMAT2022 as an AMHS layout extension of SMT2020. The public GitHub repository for SMAT2022~\cite{SMAT2022repo} contains the dataset-4 LVHM\_E workbook and generic documentation, but not the other three models named in the project README, not the SMT2020 process tables, and not a Pinokio demonstration. Section~\ref{sec:model} therefore uses a documented reduced extract of that workbook, and a synthetic FOUP demand process on its ports, rather than unpublished commercial runs or process routes that are not in the repository.
+On instances, Kopp, Hassoun, Kalir, and M\"{o}nch~\cite{Kopp2020} released SMT2020 without AMHS geometry. Lee, Song, Chang, and Park~\cite{Lee2022} published SMAT2022 as an AMHS extension of that testbed. The public repository~\cite{SMAT2022repo} provides the LVHM\_E workbook used here; the experiments use a documented extract of that workbook and synthetic FOUP demand on its ports.
 
-\section{Problem and Cooperative Model}
+\section{Problem Description}
 \label{sec:model}
 
-Fig.~\ref{fig:problem} is a concept sketch of the core business logic, drawn in the conventional spine (fishbone) form used for 300\,mm AMHS: a long, narrow InterBay corridor with intra-bays branching as ribs and stockers at the interfaces. Each intra-bay keeps a coordinator $C_b$ and a home fleet. A FOUP request $r=(o,d,t_{\mathrm{arr}})$ originates at a tool or stocker port of bay $B(o)$. If that bay has no idle home OHT, its coordinator may issue a call for proposals and borrow a vehicle under the LaCNL contract of Section~\ref{sec:method}. InterBay is used only for transit; in the reduced extract its rail graph is a unidirectional loop. The official objective is the mean request-to-pickup time $t_{\mathrm{pick}}-t_{\mathrm{arr}}$ on completed in-window jobs.
+Fig.~\ref{fig:problem} is a concept sketch of the coordination problem, drawn in the conventional spine form of a 300\,mm AMHS: a long InterBay corridor with intra-bays as ribs and stockers at the interfaces. Each intra-bay keeps a coordinator $C_b$ and a home fleet. A FOUP request $r=(o,d,t_{\mathrm{arr}})$ originates at a tool or stocker port of bay $B(o)$. If a loan is awarded under the contract of Section~\ref{sec:method}, the borrowed OHT may stay abroad until its home bay would otherwise go short, then take a loaded recall or an empty return. A loaded recall means the vehicle accepts a home-bay transport job, travels to that home origin port, and then carries the home FOUP; it does not return still carrying the borrower bay's FOUP. InterBay spines are used only for transit. The reported pickup time is $t_{\mathrm{pick}}-t_{\mathrm{arr}}$, where $t_{\mathrm{pick}}$ is the instant the vehicle arrives at the origin port and loading begins, not the end of the $15$\,s load; that is why some means can be below $15$\,s.
 
 \begin{figure}[!t]
 \centering
 \resizebox{\columnwidth}{!}{\input{figs/fig_problem}}
-\caption{Concept of LaCNL on a conventional spine (fishbone) schematic: intra-bays branch from a central InterBay corridor; a borrower with a waiting FOUP and no idle home OHT issues a CFP; a lender with idle surplus may loan a vehicle across the spine, then the OHT returns empty to a stocker of $H(v)$. The drawing is a concept sketch, not a scale track plan. In the reduced extract, InterBay2 is a unidirectional loop used only for transit.}
+\caption{Concept of demand-driven LaCNL on a spine schematic. Bays A1 and A3 are labelled dry etch and Bays B2 and B3 lithography, the process families of the A-row and B-row on the reduced extract; Bay B3 is front-end lithography. Maroon paths show a loan from A2 to B1, an empty return to a home stocker, and a loaded recall that reaches a home pickup port and then carries that home FOUP (navy). The drawing is a concept sketch, not a scale track plan.}
 \label{fig:problem}
 \end{figure}
 
-\subsection{Reduced layout}
+\subsection{Simulation extracts}
 
-The reduced extract, labelled R6, keeps six intra-bays---A1--A3 (dry etch, north of InterBay2) and B1--B3 (lithography, south)---with all rails, tools, stockers, and ports of those bays, and five home OHTs per intra-bay (30 vehicles). InterBay2 is a fab-length unidirectional loop retained in full so that directed return paths are not broken; it is transit only, has no coordinator, and cannot lend. Each intra-bay is itself a directed loop and meets InterBay2 at two interface nodes. Units are millimetres and millimetres per second. Straight-rail speed is 1500\,mm/s from the vehicle-type table. The workbook marks curved rails but gives no curve speed; following the SMAT2022 paper’s 1.0\,m/s on curves, we use 1000\,mm/s as an assumption. Loading and unloading each take 15\,s, also an assumption (no such workbook field). Track buffers are omitted.
+The fab-scale instance, labelled SMAT2022-LVHM\_E-FULL, is the largest faithful extract of the public LVHM\_E workbook. It keeps all 40 intra-bays (A1--A20, B1--B20), all three spines, and every source vehicle in the workbook: 500 OHTs, 2858 nodes, and 3424 rails. Process and stocker ports are kept; track buffers are omitted. Home fleets follow the workbook initial rails: 15 vehicles each on A1--A13 and B1--B15, and 10 each on A14--A18 and B16--B18. Intra-bays A19, A20, B19, and B20 have rails and tools but zero source vehicles; no vehicles were added for them, and those bays can only borrow. InterBay ports are not used as FOUP origins. The workbook specifies 500 vehicles. Straight rail speed is 1500\,mm/s from the vehicle type table. The workbook marks curved rails but gives no curve speed; we use 1000\,mm/s as an assumption. Loading and unloading each take 15\,s, also an assumption.
+
+A compact reduced extract, labelled R6, keeps six intra-bays (A1--A3 on the A row and B1--B3 on the B row), full InterBay2 as a unidirectional transit loop, and 30 OHTs (five per bay). In the workbook those A-row bays are dry etch tool groups and those B-row bays are lithography tool groups. R6 is used for the congestion check in Section~\ref{sec:r6}. Fab-scale pickup is Table~\ref{tab:full}.
 
 \subsection{Entities}
 
-A FOUP request $r=(o,d,t_{\mathrm{arr}})$ asks for a move from port $o$ to port $d$. The origin bay $B(o)$ is the intra-bay of the rail that hosts $o$. Each OHT $v$ has a home bay $H(v)$. For each intra-bay $b\in\{A1,A2,A3,B1,B2,B3\}$, a coordinator $C_b$ maintains a FIFO queue of unassigned requests with $B(o)=b$ and the pool of vehicles with $H(v)=b$.
+A request $r=(o,d,t_{\mathrm{arr}})$ asks for a move from port $o$ to port $d$. The origin bay $B(o)$ is the intra-bay of the rail that hosts $o$. Each OHT $v$ has a home bay $H(v)$. For each intra-bay $b$ that has ports, a coordinator $C_b$ maintains a FIFO queue of unassigned requests with $B(o)=b$ and the pool of vehicles with $H(v)=b$, which is empty if the workbook provides no home fleet.
 
-\section{Look-ahead Contract-Net Lending}
+\section{Proposed Method}
 \label{sec:method}
 
-LaCNL is the method proposed in this paper. It has a look-ahead local assignment layer and a contract-net lending layer among bay coordinators that retain home-bay jurisdiction. Algorithm~\ref{alg:lend} states the assignment and lending procedure as implemented. Coordinators serve the head of each bay FIFO; when several bays can assign at the same instant, they are visited in sorted bay-name order. No multi-agent policy is trained, and no new conflict-free router is proposed.
+LaCNL is the method family in this paper. The proposed protocol is demand-driven (DD) return, stated in Algorithm~\ref{alg:lend}, which assigns a look-ahead home vehicle or a strictly cheaper contract-net loan and then commands at most $n_k$ returns when a home bay is short. The look-ahead horizon used in local assignment and in the soon-demand check is $T_{\mathrm{la}}=90$\,s, in the spirit of~\cite{Benzoni2023}; a commanded return is given slack $\sigma=60$\,s. A vehicle may have at most one reserved next job. Coordinators serve the head of each bay FIFO. When several bays can assign at the same instant, they are visited in sorted bay name order. No multi-agent policy is trained, and no new conflict free router is proposed.
 
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output}
 \begin{algorithm}[t]
-\caption{LaCNL: look-ahead assignment and contract-net lending.}
+\caption{Demand-driven LaCNL: look-ahead assignment, contract-net lending, and demand-driven return.}
 \label{alg:lend}
-\KwIn{request $r=(o,d,t_{\mathrm{arr}})$ at the head of $C_b$'s FIFO; time $t_{\mathrm{now}}$}
-\KwOut{assignment of a home or loaned OHT, or $r$ left queued}
-\KwData{$T_{\mathrm{la}}=90$\,s, $R=1$, $\lambda=40$\,s, $L_{\max}=1$, $\mathrm{slack}=60$\,s}
-$V_{\mathrm{loc}}\leftarrow\{v:H(v)=b,\;v$ not on a loan, $\mathrm{reserved}(v)=0$, and $v$ idle or $t_{\mathrm{free}}(v)\le t_{\mathrm{now}}+T_{\mathrm{la}}\}$\;
-Let $c(v,r,\ell)=t_{\eta}(v,o)-t_{\mathrm{arr}}+\lambda\cdot\mathbf{1}[\ell]$, with $t_{\eta}$ the static earliest arrival from $p_{\mathrm{free}}(v)$\;
-$v_{\mathrm{loc}}\leftarrow\arg\min_{v\in V_{\mathrm{loc}}}c(v,r,\mathrm{false})$\;
-$c_{\mathrm{loc}}\leftarrow c(v_{\mathrm{loc}},r,\mathrm{false})$\tcp*{$\infty$ if $V_{\mathrm{loc}}=\emptyset$}
-\If{$V_{\mathrm{loc}}=\emptyset$ or no vehicle in $V_{\mathrm{loc}}$ is currently idle}{
-  $(v_{\mathrm{bid}},c_{\mathrm{bid}},k^*)\leftarrow(\emptyset,\infty,\emptyset)$\;
-  \For{each lender $k\neq b$ in sorted bay-name order}{
-    \lIf{$C_k$'s queue is nonempty}{\textbf{continue}}
-    $I_k\leftarrow$ currently idle home vehicles of $k$\;
-    \lIf{$\mathrm{outbound}(k)\ge L_{\max}$ or $|I_k|-R<1$}{\textbf{continue}}
-    $v_k\leftarrow\arg\min_{v\in I_k}\bigl(c(v,r,\mathrm{true}),\mathrm{name}(v)\bigr)$\;
-    \If{$\bigl(c(v_k,r,\mathrm{true}),k,\mathrm{name}(v_k)\bigr)<\bigl(c_{\mathrm{bid}},k^*,\mathrm{name}(v_{\mathrm{bid}})\bigr)$}{
-      $(v_{\mathrm{bid}},c_{\mathrm{bid}},k^*)\leftarrow\bigl(v_k,c(v_k,r,\mathrm{true}),k\bigr)$\;
-    }
-  }
-  \If{$v_{\mathrm{bid}}\neq\emptyset$ and $c_{\mathrm{bid}}<c_{\mathrm{loc}}$}{
-    assign $r$ to $v_{\mathrm{bid}}$ as a loan from $k^*$\tcp*{at most one reserved next job}
-    after unload at $d$, $v_{\mathrm{bid}}$ returns empty to a stocker of $H(v_{\mathrm{bid}})$\;
-    deadline $\leftarrow\hat{t}_{\mathrm{del}}+\mathrm{travel}(d,\mathrm{stocker})+\mathrm{slack}$\;
-    \Return{}
-  }
-}
-\eIf{$v_{\mathrm{loc}}$ exists}{
-  assign $r$ to $v_{\mathrm{loc}}$ locally\tcp*{empty travel from $p_{\mathrm{free}}$}
+\KwInput{request $r=(o,d,t_{\mathrm{arr}})$ at the head of $C_b$'s FIFO; time $t_{\mathrm{now}}$; look-ahead horizon $T_{\mathrm{la}}$; return slack $\sigma$}
+\KwOutput{assignment of a home, recalled, or loaned OHT to $r$, or $r$ left queued}
+$V_{\mathrm{loc}}\leftarrow\{v:H(v)=b,\; \mathrm{reserved}(v)=0,\; t_{\mathrm{free}}(v)\le t_{\mathrm{now}}+T_{\mathrm{la}}\}$\tcp*{includes away vehicles still on an open loan}
+$t_{\eta}(v,o)\leftarrow\max\{t_{\mathrm{now}},t_{\mathrm{free}}(v)\}+\tau(p_{\mathrm{free}}(v),o)$\;
+$c(v,r)\leftarrow t_{\eta}(v,o)-t_{\mathrm{arr}}+\lambda_{\mathrm{eff}}\mathbf{1}[\text{this award is a foreign loan}]$,\;
+\quad $\lambda_{\mathrm{eff}}\leftarrow 0$ if the lender has at least two idle at-home vehicles, else $20$\,s\;
+$c_{\mathrm{loc}}\leftarrow\min_{v\in V_{\mathrm{loc}}}c(v,r)$, or $\infty$ if $V_{\mathrm{loc}}=\emptyset$\;
+\quad \tcp*{local ties keep home-fleet order}
+$R_{\mathrm{eff}}(k)\leftarrow 1$ if bay $k$ has a local queue or a still-future home request within $T_{\mathrm{la}}$, else $0$\;
+Each bay $k\neq b$ that is not short may bid idle away vehicles with $\mathrm{reserved}(v)=0$ that have not been recalled, and idle at-home vehicles only if a reserve $R_{\mathrm{eff}}(k)$ would remain\;
+Let $v_{\mathrm{bid}}$ be the lowest-cost such bid, if any, ties $(k,v\text{ name})$\;
+\eIf{$v_{\mathrm{bid}}\neq\emptyset$ and $c(v_{\mathrm{bid}},r)<c_{\mathrm{loc}}$}{
+  award $v_{\mathrm{bid}}$ as a loan; if it already had an open loan, that home contract is renewed, not transferred\;
 }{
-  leave $r$ at the head of $C_b$'s queue\;
+  \leIf{$V_{\mathrm{loc}}\neq\emptyset$}{assign $\arg\min_{v\in V_{\mathrm{loc}}}c(v,r)$}{leave $r$ queued}\tcp*{an away vehicle still on an open loan is a loaded contract recall}
 }
+\If{a home bay $k$ is short}{
+  recall at most $n_k$ eligible idle away vehicles still on an open loan, ordered by estimated travel to a home stocker\;
+  loaded recall if a home request can use the vehicle, else empty return to a home stocker\;
+  arm deadline $t_{\mathrm{now}}+\mathrm{travel\_home}+\sigma$ only when an empty return starts\;
+}
+\Return{the assignment of $r$, or $r$ left queued}\;
 \end{algorithm}
 
-\subsection{Look-ahead assignment}
 
-When $C_b$ assigns $r$, it builds a local candidate set: currently idle home vehicles, and home vehicles that will become free at a known port by time $t_{\mathrm{now}}+T_{\mathrm{la}}$, with $T_{\mathrm{la}}=90$\,s in the experiments, in the spirit of~\cite{Benzoni2023}. A vehicle may have at most one reserved next job. Empty travel of a reserved job is computed from the port at which the current job ends. For each candidate $v$,
-\begin{equation}
-c(v,r)=t_{\eta}(v,o)-t_{\mathrm{arr}}+\lambda\cdot\mathbf{1}[v\text{ is a loan}],
-\end{equation}
-where $t_{\eta}$ is the estimated earliest arrival of $v$ at $o$ under static shortest-path travel, and $\lambda=40$\,s is the lending penalty. Assignment uses this static estimate even when realised travel is delayed by rail queueing. The lowest-cost finite candidate is chosen.
+The coordinator is invoked when a request arrives and after a vehicle becomes free; after each dispatch pass it also wakes recall. The implementation is a centralized event-driven simulator that breaks simultaneous events by bay-name order, not a validated asynchronous distributed controller. A vehicle with $\mathrm{reserved}(v)=1$ is ineligible for a new assignment. Recalled vehicles are not offered as loans, but a vehicle still on an open loan may be assigned to a home request (a contract loaded recall). Ordinary after-delivery work by a vehicle whose loan has already closed is not counted as a contract recall. Let $Q_k$ be the length of $C_k$'s queue, $I_k^{\mathrm{idle}}$ the currently idle at-home vehicles that are not on a loan and have not been recalled, and $I_k^{\mathrm{soon}}$ the unreserved at-home vehicles, likewise not on a loan and not recalled, that are idle or will be free within $T_{\mathrm{la}}$. Then $n_k=\max\{0,Q_k-|I_k^{\mathrm{soon}}|\}$, raised to at least one if $Q_k>0$ and $I_k^{\mathrm{idle}}=\emptyset$, and raised to at least one if both sets are empty and a still-future home request in the pre-generated stream arrives within $T_{\mathrm{la}}$. Bay $k$ is \emph{short} when $n_k>0$. At most the currently eligible idle away vehicles are recalled, ordered by estimated travel to a home stocker; already-recalled vehicles are excluded from that set, but $n_k$ itself does not subtract them. A demand-driven pending-recall (DD-PR) variant instead uses $n_k^{\mathrm{PR}}(t)=\max\{0,n_k(t)-a_k(t)\}$, where $a_k(t)$ is the number of already-recalled vehicles expected to restore local availability within $T_{\mathrm{la}}$ and not otherwise committed. Physical location abroad is not a loan: only a contract-net award opens a loan. If an away vehicle accepts a new non-home request, the existing home loan is renewed ($\mathrm{loan\_from}$ remains the home) and the current borrower becomes the new origin bay. A loan ends when a loaded recall is committed or an empty return arrives at a home stocker. A fulfillment deadline is armed only when an empty return starts. Most loaded home assignments that close a loan are opportunistic and have no deadline; if a home job is assigned after that return has started, the command is counted once, as a loaded recall, and the already-armed deadline is kept. Late/Cmd counts \emph{deadline-check misses} among commands armed at or after warmup, tracked through the check (none were left unchecked at drain). Loaded-recall checks use the planned pickup instant $t_{\mathrm{pick}}$; empty-return checks use actual arrival at a home stocker. This is not a physical return-overdue rate.
 
-\subsection{Contract-net lending and return}
+\subsection{Rigid return baseline}
 
-If $C_b$ has no currently idle home vehicle, it broadcasts a call for proposals to the other coordinators. Lender $C_k$ may bid an idle home vehicle only if all of the following hold: at least $R=1$ idle home vehicle would remain; $C_k$’s own queue is empty; and $C_k$ has no outstanding outbound loan ($L_{\max}=1$). The bid is the assignment cost including $\lambda$. The borrower awards the loan only if the best bid is strictly cheaper than the best local look-ahead cost. After unloading at $d$, the loaned vehicle returns empty to a stocker of $H(v)$. The return deadline is the estimated delivery time plus return travel plus $60$\,s of slack. A finish after that deadline is recorded as a return violation.
+The historical rigid return protocol is a member of the same family, not a different method. Besides a mandatory empty return after every loaned delivery, it uses look-ahead over at-home vehicles only, a fixed $\lambda=40$\,s, a fixed reserve $R=1$, empty-queue bidding, a cap of one concurrent outbound loan per lender, and a call for proposals only when the borrower has no currently idle home vehicle. The historical baseline retains its original configuration. A later matched rigid variant keeps the demand-driven bid, adaptive $\lambda_{\mathrm{eff}}$ and $R_{\mathrm{eff}}$, loan trigger, and the absence of an $L_{\max}=1$ cap, and changes only the return rule. Pickup differences versus the historical protocol must not be attributed only to demand-driven return.
 
-These rules are the measurable protections for the lender. Lender-bay harm is reported as \emph{loan-overlap wait}: the intersection of a request’s waiting interval $[t_{\mathrm{arr}},t_{\mathrm{assign}}]$ with the periods during which its origin bay has an outbound loan. A comparison of pickup times for requests that merely arrive during a loan is not used as a causal harm figure, because loans are issued only when the lender has surplus idle vehicles and would bias that comparison toward slack periods.
-
-\section{Experiments}
+\section{Experimental Results}
 \label{sec:exp}
-
-\subsection{Setup}
-
-The official contribution is a collaboration protocol among bay coordinators that retain jurisdiction. The instances use fab semantics (OHT, FOUP, stocker and tool ports, intra-bay and inter-bay rails), not flexible job-shop scheduling with AGVs on generic shop-floor layouts, and we do not use Bilge, Brandimarte, or Deroussi instances.
-
-A discrete-event simulator (SimPy) loads the reduced layout, generates demand, and records pickup time $t_{\mathrm{pick}}-t_{\mathrm{arr}}$, delivery time $t_{\mathrm{del}}-t_{\mathrm{arr}}$ (including load and unload), loan count, return violations, loan-overlap wait, per-bay utilisation, rail-queue delay, hold-while-wait events, and wall-clock decision time. Demand is a Poisson process on the reduced port set, with a mixture of A$\leftrightarrow$B (etch--litho) moves, intra-bay moves, and other inter-bay moves, and a small fraction of stocker destinations. SMT2020 process tables are not in the public SMAT2022 repository~\cite{SMAT2022repo}, so this demand is synthetic and is described as such. The simulator, the reduced extract, the official tables, and the regeneration scripts are available at \url{https://github.com/SmartOptimization/LaCNL-FOUP-AMHS}.
-
-Four policies are run on the same request streams. The proposed policy is LaCNL (implementation name \texttt{lend\_lookahead}). The baselines are:
-\begin{itemize}
-\item \texttt{nearest\_idle} (NIV): a fab-wide shared fleet; assign the currently idle OHT with smallest $c(v,r)$ and $\lambda=0$. Vehicles have no home-bay restriction and do not return home after a delivery. A \texttt{longest\_wait} variant uses the same vehicle rule but serves the oldest waiting request first; on these runs the global queue is already arrival-ordered, so it coincides with NIV and is treated as the same shared-fleet bound.
-\item \texttt{no\_lending}: myopic assignment; a request originating in $b$ may use only an idle vehicle with $H(v)=b$.
-\item \texttt{lookahead\_no\_lending}: the same local look-ahead candidate set and cost as LaCNL, with lending forbidden. This ablation isolates the contract.
-\end{itemize}
-The shared-fleet bound is an operating-model comparison, not an ablation of lending. We do not reimplement a published learned allocator~\cite{Hong2022,Chou2025,Ahn2021} as an official baseline: those methods require a trained policy and a different information structure, and the official contrast uses only the four policies run on the same deterministic streams.
-
-Three travel models are used. \emph{Static} travel follows a shortest path at free-flow speed. \emph{Rail-capacity} treats each directed rail as a FIFO resource of capacity $\max(1,\lfloor L/(s+d)\rfloor)$, with $s=784$\,mm and $d=125$\,mm from the SMAT2022 vehicle-type table; a vehicle obtains a slot before traversing a rail and occupies the destination rail during load, unload, and parking. To avoid deadlock on the cyclic bay graph it releases the current rail before waiting for the next, so bumper-to-bumper spillback is not modelled. The \emph{hold-and-wait} variant uses the same one-rail zones and capacities but keeps the current rail until a slot on the next rail is granted; a cycle-guard refuses an admission that would fill a directed cycle of already-full zones. Assignment uses the static estimate $t_{\eta}$ in all three models; realised times include any queueing delay. Neither congestion model is a full zone-control protocol: zones do not span multiple rails, SMAT-style STOP/RESET junction mutex is not implemented, and $t_{\eta}$ is not congestion-aware.
-
-Each run lasts 3600\,s with a 300\,s warmup. In-window arrivals may finish after the horizon; the simulator drains 1800\,s in the static model and 3600\,s under rail-capacity and hold-and-wait queueing. Request rates are 4, 6, 8, 10, and 12 per minute, with five seeds (1--5). Four policies are run on each stream under the three travel models (300 runs). All times below are seconds, reported as mean (sample standard deviation) over seeds. An earlier coordinator iteration broke ties among equal loan bids in \texttt{PYTHONHASHSEED} dictionary order, which made high-rate lending unreproducible; the tables and figures reported here use a fixed sorted-bay-name tie-break.
-
-\subsection{Results}
-
-\begin{table}[!t]
-\caption{Mean pickup time (s) over five seeds. Hold-and-wait matched rail-capacity pickup on every cell and is omitted.}
-\label{tab:pickup}
-\centering
-\scriptsize
-\begin{tabular}{rcccc}
-\toprule
-Rate & Shared fleet & No lending & Look-ahead & \\
-(req/min) & (NIV) & (myopic) & ablation & LaCNL \\
-\midrule
-\multicolumn{5}{l}{\emph{Static shortest path}} \\
-4  & 23.5 (1.7)  & 69.3 (3.4)  & 74.4 (4.1)  & 70.6 (1.9) \\
-6  & 27.3 (2.1)  & 85.6 (6.6)  & 91.2 (6.7)  & 71.6 (1.3) \\
-8  & 33.3 (2.1)  & 121.1 (21.3) & 127.8 (21.3) & 88.5 (8.2) \\
-10 & 130.4 (45.1) & 245.8 (50.1) & 251.8 (51.2) & 192.0 (41.3) \\
-12 & 475.8 (77.3) & 521.4 (73.9) & 519.2 (74.3) & 488.4 (72.1) \\
-\midrule
-\multicolumn{5}{l}{\emph{Rail-capacity queueing}} \\
-4  & 23.5 (1.7)  & 69.3 (3.4)  & 75.1 (4.2)  & 71.3 (2.2) \\
-6  & 27.3 (2.1)  & 85.7 (6.6)  & 93.4 (6.9)  & 73.3 (2.8) \\
-8  & 33.5 (2.2)  & 121.5 (21.3) & 130.9 (20.6) & 93.5 (10.2) \\
-10 & 127.2 (32.6) & 246.2 (49.8) & 257.2 (50.6) & 207.7 (42.1) \\
-12 & 464.5 (74.9) & 520.4 (73.9) & 528.8 (73.8) & 495.4 (70.7) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[!t]
-\caption{Paired pickup difference (s), mean (sample std) over seeds. Negative values favour the first-named policy. Boldface marks the official LaCNL-versus-ablation reductions. Loans are for LaCNL. Hold-and-wait matches the rail-capacity block.}
-\label{tab:paired}
-\centering
-\scriptsize
-\begin{tabular}{rcccc}
-\toprule
-Rate & LaCNL $-$ ablation & Ablation $-$ & LaCNL $-$ NIV & Loans \\
-     &                     & no lending   &               &      \\
-\midrule
-\multicolumn{5}{l}{\emph{Static shortest path}} \\
-4  & \textbf{$-$3.8 (2.2)}  & $+$5.1 (1.9) & $+$47.1 (2.4) & 3.4 (1.9) \\
-6  & \textbf{$-$19.6 (6.1)} & $+$5.6 (1.9) & $+$44.3 (1.9) & 26.0 (7.3) \\
-8  & \textbf{$-$39.3 (14.0)} & $+$6.7 (1.0) & $+$55.2 (6.2) & 45.6 (6.6) \\
-10 & \textbf{$-$59.8 (16.0)} & $+$6.0 (3.4) & $+$61.6 (37.3) & 28.2 (5.7) \\
-12 & \textbf{$-$30.8 (8.9)} & $-$2.2 (6.8) & $+$12.6 (28.1) & 18.0 (1.0) \\
-\midrule
-\multicolumn{5}{l}{\emph{Rail-capacity queueing}} \\
-4  & \textbf{$-$3.7 (2.1)}  & $+$5.7 (1.6) & $+$47.8 (2.7) & 3.6 (2.3) \\
-6  & \textbf{$-$20.1 (5.6)} & $+$7.7 (3.2) & $+$46.1 (2.5) & 25.6 (7.0) \\
-8  & \textbf{$-$37.3 (12.3)} & $+$9.3 (3.1) & $+$60.1 (8.2) & 45.4 (6.7) \\
-10 & \textbf{$-$49.5 (13.9)} & $+$11.0 (6.2) & $+$80.5 (31.7) & 27.4 (3.5) \\
-12 & \textbf{$-$33.5 (10.3)} & $+$8.5 (7.8) & $+$30.9 (19.0) & 17.2 (2.5) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[!t]
-\caption{LaCNL operations, mean (sample std) over official \texttt{det\_sweep} seeds. Return violations are 0. Hold-and-wait pickup, loans, and block wait match the rail-capacity columns.}
-\label{tab:ops}
-\centering
-\scriptsize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{rccccc}
-\toprule
-Rate & Loans & Loans & Overlap wait & Overlap wait & Block wait \\
-(req/min) & (static) & (rail) & (static, s) & (rail, s) & (rail, s) \\
-\midrule
-4  & 3.4 (1.9)  & 3.6 (2.3)  & 0.00 (0.00) & 0.00 (0.00) & 0.061 (0.006) \\
-6  & 26.0 (7.3) & 25.6 (7.0) & 0.09 (0.15) & 0.04 (0.05) & 0.106 (0.018) \\
-8  & 45.6 (6.6) & 45.4 (6.7) & 1.60 (1.20) & 1.74 (1.06) & 0.153 (0.010) \\
-10 & 28.2 (5.7) & 27.4 (3.5) & 2.19 (1.33) & 2.84 (1.23) & 0.169 (0.025) \\
-12 & 18.0 (1.0) & 17.2 (2.5) & 1.26 (0.60) & 1.53 (1.06) & 0.178 (0.019) \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figs/policy_views.pdf}
-\caption{Official \texttt{det\_sweep} contrast (five-seed mean, sample std). (a)--(b)~Mean pickup. (c)~LaCNL minus the ablation (negative values favour LaCNL). (d)~LaCNL minus NIV; NIV is faster in every cell. (e)~Ablation minus myopic no-lending (exception: static rate~12). (f)~Relative pickup reduction versus the ablation, from Table~\ref{tab:pickup}. (g)~LaCNL loans (hold-and-wait matches rail-capacity). (h)~Loan-overlap wait. Hold-and-wait pickup is not drawn separately.}
-\label{fig:pickup}
+\includegraphics[width=\textwidth]{figs/hotspot_views.pdf}
+\caption{Origin-hotspot migration, 500-OHT, 100 req/min, five-seed mean. Dotted line: share swap at $1800$\,s. (a)~Rolling mean pickup. (b)~Unpicked jobs $U_b(t)$ on A1--A3 and B1--B3. (c)~Net borrowed $L_b(t)$; styles match (b).}
+\label{fig:hotspot}
 \end{figure*}
 
-Table~\ref{tab:pickup} and Fig.~\ref{fig:pickup}(a)--(b) summarise mean pickup under static travel and rail-capacity queueing. Under static paths, delivery equals pickup plus a nearly constant loaded travel and 30\,s of load/unload (about $105$\,s), so official delivery differences match pickup and are not tabulated separately. All in-window requests complete under the drain in these runs. Decision times remain well below a millisecond.
 
-Two observations on the jurisdictional policies follow; the shared-fleet comparison is taken up in Section~\ref{sec:shared}. Both are narrower than a first skeleton had suggested.
 
-First, look-ahead without lending does not improve on myopic home-bay assignment at 14 of the 15 travel-model $\times$ rate cells (Table~\ref{tab:paired}, column 3, and Fig.~\ref{fig:pickup}(e)). The one exception is static travel at 12 requests per minute, where the ablation is $2.2$\,s faster on average (sample std $6.8$\,s); that same sign was already present in the earlier static table and is not a new effect of the tie-break. Under rail-capacity queueing at the same rate, look-ahead alone remains slower ($+$8.5\,s). In this model, committing a vehicle that will be free within 90\,s can be slightly worse than waiting for the next idle home vehicle. We therefore do not attribute any improvement of LaCNL to look-ahead.
+\subsection{Experimental setup}
 
-Second, once look-ahead is held fixed, LaCNL reduces mean pickup in every travel-model $\times$ rate cell (Table~\ref{tab:paired}, column 2, and Fig.~\ref{fig:pickup}(c)). The paired mean reduction is small at 4 requests per minute, where loans are rare (3.4 per hour-scale run under static travel; Table~\ref{tab:ops}), and is largest in absolute terms at 10 requests per minute ($-59.8$\,s, sample std $16.0$\,s, a 23.7\% reduction relative to the ablation under static travel; $-49.5$\,s, sample std $13.9$\,s, a 19.2\% reduction under rail-capacity). The largest relative reduction is at 8 requests per minute (30.8\% static, 28.5\% rail-capacity; Fig.~\ref{fig:pickup}(f)). Fig.~\ref{fig:pickup}(g) shows that loan counts peak at 8 requests per minute and fall at 12 requests per minute, when surplus idle vehicles become scarce. Rates 10 and 12 show large seed-to-seed spread, consistent with the onset of saturation; means should not be quoted without that spread. At 4 requests per minute, LaCNL is slightly slower than myopic no-lending ($+$1.3\,s static, $+2.0$\,s rail-capacity), which is consistent with rare loans and with look-ahead itself being slightly costly in this model; LaCNL still beats the look-ahead ablation at that rate.
+The same centralized event-driven simulator as in Section~\ref{sec:method} records pickup, delivery, loan, recall, unfinished work, and decision time. Demand is a Poisson process on the kept ports. Stationary and hotspot streams share the same destination-bay rule once the origin bay is given (the layout has 20 A-row and 20 B-row intra-bays): 40\% opposite row, 30\% same bay, and 30\% any other bay. If the destination bay has a stocker, a stocker port is chosen with probability $0.12$; otherwise a port is drawn from that bay's kept ports, which may still be a stocker. Hotspot and fixed-hotspot runs change only the origin-bay sampling probabilities. SMT2020 process tables are not in the public SMAT2022 repository~\cite{SMAT2022repo}, so this demand is synthetic. Pickup and delivery statistics use requests that arrive after a $300$\,s warmup and no later than the $3600$\,s horizon. Late/Cmd uses only deadline-bearing commands armed at or after warmup, tracked through the fulfillment check. The simulator, the extracts, the experimental tables, and the regeneration scripts are available at \url{https://github.com/SmartOptimization/LaCNL-FOUP-AMHS}.
 
-Lender-bay harm under the tightened rules is small in this model. No run recorded a return-deadline violation. Mean loan-overlap wait, averaged over all completed requests, is $0.00$, $0.09$, $1.60$, $2.19$, and $1.26$\,s at the five rates under static travel, and $0.00$, $0.04$, $1.74$, $2.84$, and $1.53$\,s under rail-capacity queueing (Table~\ref{tab:ops} and Fig.~\ref{fig:pickup}(h)).
+The fab-scale comparison uses three main policies on the same request streams: demand-driven LaCNL, historical rigid-return LaCNL, and NIV, an unrestricted fleet-sharing reference that assigns the currently idle OHT with the smallest $c(v,r)$ and no loan penalty, home-bay restriction, or return home after delivery. NIV is a greedy myopic policy, not a theoretical lower bound. Published learned allocators~\cite{Hong2022,Chou2025,Ahn2021} are not reimplemented as baselines, because they require a trained policy and a different information structure.
 
-\subsection{The shared-fleet bound}
-\label{sec:shared}
+The fab-scale table is static travel only: shortest paths at free-flow speed. No 500-OHT rail-capacity or hold-and-wait (zone control) results are claimed; those models were run on the 30-OHT extract (Section~\ref{sec:r6}). Each fab-scale run lasts 3600\,s with a 300\,s warmup. Arrivals in the $3600$\,s window may finish after the window; a job is counted as finished if it completed by the end of the extra $1800$\,s drain (static), not only if it finished inside the original window. Request rates are 20, 40, 60, 80, and 100 per minute, with five seeds (1--5). All times below are seconds, reported as the mean (sample standard deviation, ddof${}=1$) of the per-seed mean pickup time, over five seeds.
 
-Nearest idle is a \emph{different operating model}, not a stripped-down lending protocol. It draws on a fab-wide pool of 30 OHTs, ignores home-bay jurisdiction, and does not send a vehicle back to a home stocker after delivery. The contract-net, by contrast, is written for bays that keep a home fleet: a loan is allowed only under a reserve, an empty lender queue, and a cap of one outbound loan, and the vehicle must return empty. The two should not be scored as if they were ablations of the same rule set.
+\subsection{Fab-scale results}
+\label{sec:full}
 
-In both travel models, and at every rate in this design, the shared fleet records a lower mean pickup than LaCNL (Fig.~\ref{fig:pickup}(a)--(b) and Fig.~\ref{fig:pickup}(d)). LaCNL does not beat NIV in any cell; the closest gap is $+$12.6\,s (sample std $28.1$\,s) under static travel at 12 requests per minute, where both policies face long queues and the comparison is less informative. Under static travel the paired gap is about $44$--$62$\,s at rates 4--10, as expected: jurisdictional assignment cannot use an idle foreign OHT unless a contract is awarded, and every loan pays an empty return. LaCNL therefore recovers only part of the benefit of sharing. Under rail-capacity queueing the remaining gap to NIV is $80.5$ (31.7)\,s at 10 requests per minute and $30.9$ (19.0)\,s at 12. The larger gap at rate 10 should not be over-interpreted---mean rail delay itself stays below $0.2$\,s---but it is a reminder that a shared fleet and a home-bay contract interact differently once even modest contention appears.
+Table~\ref{tab:full} reports the 75-cell static fab-scale result. Boldface marks the proposed demand-driven protocol, not necessarily the lowest mean, and unfinished counts are totals over five seeds. Under demand-driven return, every request that arrived in the $3600$\,s window completed by the end of the extra $1800$\,s drain in all 25 of its cells. Rigid return LaCNL finishes the horizon at 20 to 60 requests per minute but leaves unfinished jobs in every seed at 80 and 100 (five-seed totals 423 and 1512). Its mean pickup at those two rates is therefore computed only on completed jobs and understates the shortfall relative to a protocol that finishes the work.
 
-The contribution is the protocol among coordinators that retain jurisdiction, not a claim that lending dominates centralised sharing. A fab that is willing to abandon home bays would, on these runs, do better with nearest idle.
+\begin{table}[!t]
+\caption{Static pickup (s) on the 500-OHT extract, five-seed mean (std). Unfinished: five-seed totals, historical rigid / demand-driven.}
+\label{tab:full}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{rcccc}
+\toprule
+Rate & Shared fleet & Rigid-return & Demand-driven & Unfin.\ \\
+(req/min) & (NIV) & LaCNL & LaCNL & (rigid / dem.) \\
+\midrule
+20  & 11.527 (1.296) & 40.140 (2.013) & \textbf{11.437 (1.057)} & 0 / 0 \\
+40  & 13.133 (1.415) & 74.913 (1.396) & \textbf{14.329 (1.303)} & 0 / 0 \\
+60  & 14.726 (1.325) & 121.964 (10.341) & \textbf{17.793 (1.712)} & 0 / 0 \\
+80  & 17.058 (1.370) & 199.927 (7.673) & \textbf{21.037 (1.275)} & 423 / 0 \\
+100 & 20.048 (1.521) & 217.916 (7.418) & \textbf{24.454 (1.172)} & 1512 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Rail-capacity queueing and hold-and-wait}
-\label{sec:congestion}
+The proposed protocol records a lower mean pickup than historical rigid return LaCNL at every rate, with seed-to-seed spread on the order of 1 to 2\,s. Mean loan counts are higher under demand-driven return because a vehicle may take further borrower work until its home is short; the loans remain explicit contract-net awards with home membership. NIV remains faster at 40 to 100 requests per minute (residuals $+$1.196 to $+$4.405\,s). At 20 requests per minute the demand-driven mean is $0.089$\,s below NIV, a tie inside the seed scatter.
 
-The same rates, seeds, and request streams were rerun with the rail-capacity model and with the hold-and-wait occupancy variant (Fig.~\ref{fig:pickup}(b)--(d) and~(g)--(h)). Mean rail-queueing delay per completed request stays below $0.2$\,s at every rate (LaCNL at 12 requests per minute: $0.18$\,s, sample std $0.02$\,s; Table~\ref{tab:ops}). With 30 OHTs on 978 rails, one directed rail per zone, and no multi-rail map, this extract is not a dense blocking regime. The models are therefore a limited congestion check, not a claim that fab-floor interference is negligible.
+Among commands armed after warmup, one deadline-check miss occurred in the 25 demand-driven cells (planned overshoot $4.796$\,s). At 100 requests per minute the totals are $1/1255$ under demand-driven lending and $0/13{,}632$ under matched rigid return. Mean dispatch decision time is $1.675$\,ms at 20 requests per minute and $0.979$\,ms at 100. At 100 requests per minute the worst of the 36 home-fleet bays has mean pickup $38.868$\,s under demand-driven return, $32.605$\,s under NIV, $89.332$\,s under matched rigid return, and $34.763$\,s under demand-driven with no future-request lookahead (DD-NF); the four zero-fleet bays remain slower under every policy ($42.175$ versus $37.157$\,s at the worst of those four). No cell deadlocked.
 
-On all 100 same-stream cells, hold-and-wait pickup times and loan counts match rail-capacity exactly. The occupancy accounting differs: the hold-and-wait runs record $19{,}699$ hold-while-wait events in total, against $0$ under release-before-wait. The cycle guard never fires. These facts do not support a ranking of the two congestion models, and we do not claim that hold-and-wait changes policy rankings or that it is better or worse than rail-capacity queueing.
+\subsection{Matched-return ablation}
+\label{sec:ablation}
 
-Qualitative comparisons do not reverse. Look-ahead without lending remains slower than myopic no-lending except for the static rate-12 cell already noted. The five paired lending-versus-ablation reductions in Table~\ref{tab:paired} persist under rail-capacity and identically under hold-and-wait, but the largest mean reduction shrinks from $59.8$\,s in the static model to $49.5$\,s. The shared-fleet comparison is discussed in Section~\ref{sec:shared}. No return-deadline violations occur. The main tables still use static travel as the free-flow reference. The two congestion models are a limited one-rail-zone check on a reduced 30-OHT extract, not a full industrial zone-control study; demand is synthetic; look-ahead uses only soon-free vehicles, not the upcoming-lot information of~\cite{Benzoni2023}; and $t_{\eta}$ remains a free-flow shortest path.
+A matched rigid variant and a DD-NF ablation that disables future FOUP-request lookahead while retaining soon-free vehicle estimated times of arrival (ETAs) were run at 60, 80, and 100 requests per minute on the same static streams. At those rates, matched-rigid mean pickup is $29.807$\,s ($1.409$), $37.792$\,s ($1.492$), and $51.025$\,s ($1.974$); DD-NF is $15.788$\,s ($1.526$), $18.062$\,s ($1.416$), and $20.935$\,s ($1.355$). At 100 requests per minute, matched rigid finishes every job far below historical rigid return but still above demand driven return (residual to NIV $+4.405$\,s versus $+30.977$\,s). DD-NF remains slower than NIV at every seed of these three rates. The empty-travel ratio is the share of vehicle travel time that is empty (empty travel to pickup plus empty return, divided by that quantity plus loaded travel); load, unload, and idle time are not in the denominator. At 100 requests per minute the ratio is $0.201$ under demand driven return, $0.461$ under matched rigid, $0.480$ under historical rigid, and $0.149$ under NIV, so demand-driven stay-and-recall cuts 26 percentage points relative to the matched rigid variant ($56.4$\% of that baseline ratio).
+
+
+To isolate how future FOUP-request lookahead is used, demand-driven reserve-only lookahead (DD-R) applies the $90$\,s request lookahead only to the reserve $R_{\mathrm{eff}}$, and demand-driven shortage-count lookahead (DD-C) only to the shortage count $n_k$; both keep soon-free vehicle ETAs. Table~\ref{tab:future} also reports a shared-fleet look-ahead (SL) baseline that uses the same expected pickup cost over idle and soon-free unreserved vehicles, with no home-bay, loan, or recall restriction. At 100 requests per minute, turning the request lookahead off for recall improves on demand-driven return (DD-R $22.702$\,s, DD-NF $20.935$\,s, versus $24.454$\,s), whereas turning it off only for the reserve does not (DD-C $25.200$\,s). The residual to NIV is $+4.405$\,s ($22.0$\%) for demand-driven return and $+0.886$\,s ($4.42$\%) for DD-NF. SL ($20.176$\,s) is within seed scatter of NIV on the mean, but its worst home-fleet bay mean is higher ($36.259$\,s versus $32.605$\,s). DD-NF performs less favorably under concentrated and migrating demand (Section~\ref{sec:hotspot}).
+
+\begin{table}[!t]
+\caption{Look-ahead and sharing rules, 500-OHT, 100 req/min, static, five-seed mean (std).}
+\label{tab:future}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & Pickup (s) & P95 (s) & Worst-bay (s) & Empty & Late/Cmd \\
+\midrule
+Matched rigid & 51.025 (1.974) & 132.8 (3.9) & 89.332 (2.269) & 0.461 & $0/13{,}632$ \\
+Demand-driven & \textbf{24.454 (1.172)} & 64.3 (4.1) & 38.868 (5.688) & 0.201 & $1/1255$ \\
+DD-R & 22.702 (1.694) & 60.2 (5.9) & 36.230 (6.954) & 0.162 & N/A \\
+DD-C & 25.200 (1.195) & 63.2 (3.4) & 37.684 (4.344) & 0.268 & $3/4401$ \\
+DD-NF & 20.935 (1.355) & 57.5 (4.3) & 34.763 (5.660) & 0.152 & N/A \\
+DD-PR & 22.703 (1.332) & 60.1 (4.0) & 36.758 (7.404) & 0.177 & $0/695$ \\
+Shared fleet (NIV) & 20.048 (1.521) & 55.6 (5.7) & 32.605 (6.789) & 0.149 & N/A \\
+SL & 20.176 (1.691) & 55.1 (5.6) & 36.259 (8.541) & 0.129 & N/A \\
+\bottomrule
+\end{tabular}
+
+\vspace{1pt}
+{\raggedright\scriptsize Boldface marks the proposed protocol, not the lowest mean. N/A: no deadline-bearing command (NIV/SL have no recall contract; DD-R/DD-NF issued no empty return). Worst-bay: max of 36 home-fleet means. Late/Cmd: deadline-check misses among commands armed after warmup, five-seed totals.}
+\end{table}
+
+\subsection{30-OHT congestion check}
+\label{sec:r6}
+
+The R6 extract (30 OHTs, rates 4 to 12 per minute, five seeds) is a one-rail-zone check, not a 500-OHT congestion study. Demand driven LaCNL, the matched rigid sibling, and DD-NF were run on the same streams as the historical grid, under static travel and rail-capacity simulation (not conflict-free OHT routing); Table~\ref{tab:pickup} reports pickup. In every cell, including rate 12, all requests that arrived in the window completed by the end of the drain, so the pickup means are not conditioned on unfinished work.
+
+\begin{table}[!ht]
+\caption{30-OHT pickup (s) under static travel and rail-capacity simulation.}
+\label{tab:pickup}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{rccccc}
+\toprule
+Rate & Shared fleet & Historical & Matched & Demand-driven & DD-NF \\
+(req/min) & (NIV) & rigid & rigid & LaCNL & \\
+\midrule
+\multicolumn{6}{l}{\emph{Static shortest path}} \\
+4  & 23.5 (1.7)  & 70.6 (1.9)  & 25.4 (2.8)  & \textbf{26.0 (2.4)} & 24.7 (1.7) \\
+6  & 27.3 (2.1)  & 71.6 (1.3)  & 33.6 (1.3)  & \textbf{32.6 (2.4)} & 28.8 (1.8) \\
+8  & 33.3 (2.1)  & 88.5 (8.2)  & 49.6 (3.3)  & \textbf{45.0 (2.8)} & 35.2 (1.7) \\
+10 & 130.4 (45.1) & 192.0 (41.3) & 150.1 (39.7) & \textbf{133.4 (34.9)} & 78.7 (24.1) \\
+12 & 475.8 (77.3) & 488.4 (72.1) & 453.4 (75.0) & \textbf{443.2 (81.4)} & 411.0 (88.2) \\
+\midrule
+\multicolumn{6}{l}{\emph{Rail-capacity simulation}} \\
+4  & 23.5 (1.7)  & 71.3 (2.2)  & 25.7 (2.6)  & \textbf{26.1 (2.4)} & 25.0 (1.8) \\
+6  & 27.3 (2.1)  & 73.3 (2.8)  & 33.4 (1.2)  & \textbf{32.1 (2.2)} & 29.4 (1.5) \\
+8  & 33.5 (2.2)  & 93.5 (10.2) & 52.6 (5.0)  & \textbf{47.6 (3.3)} & 36.3 (4.1) \\
+10 & 127.2 (32.6) & 207.7 (42.1) & 170.3 (41.8) & \textbf{150.5 (34.1)} & 94.7 (30.2) \\
+12 & 464.5 (74.9) & 495.4 (70.7) & 468.9 (71.1) & \textbf{455.6 (78.5)} & 420.7 (72.7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hold-and-wait is omitted from Table~\ref{tab:pickup}; it matched rail capacity on all 100 cells of the historical 30-OHT policy grid ($19{,}699$ hold-while-wait events versus 0 under release-before-wait). At 8 and 10 requests per minute, demand-driven pickup remains below historical and matched rigid return, including under rail-capacity simulation; at 4 requests per minute static, matched rigid is slightly faster ($25.4$\,s versus $26.0$\,s). Demand-driven Late/Cmd counts are deadline-check misses among commands armed after warmup ($17/512$ under static travel and $24/505$ under rail-capacity simulation, over 25 cells each), all converted loaded-recall planned misses; completed empty returns were on time. The matched rigid variant recorded none ($0/2617$ static and $0/2486$ rail-capacity). DD-NF issued no deadline-bearing recall command (fulfillment N/A), although it completed opportunistic loaded home assignments. DD-NF produced lower mean pickup than demand-driven return at every rate under both travel models, including $78.7$\,s ($24.1$) versus $133.4$\,s at 10 requests per minute static, and is reported as an information-assumption result.
+
+\subsection{Dynamic hotspot migration}
+\label{sec:hotspot}
+
+A synthetic stress, not a fab trace, keeps the total arrival rate fixed at 80 or 100 requests per minute and changes only the origin-bay shares: for the first $1800$\,s, A1--A3 receive 35\% of origins and B1--B3 receive 5\%, then those shares swap, with the remaining 60\% on the other bays. Streams, horizon, and drain are otherwise identical to the main experiment. Unassigned queues stayed near zero, so $U_b(t)=\#\{r:B(o_r)=b,\; t_{\mathrm{arr}}^{r}\le t<t_{\mathrm{pick}}^{r}\}$ is the backlog, including assigned work not yet loading. Net borrowed vehicles $L_b(t)=N_b^{\mathrm{borrowed}}(t)-N_b^{\mathrm{lent}}(t)$ use open loan contracts: $v$ is lent by $b$ if $H(v)=b$ and a loan is open, and borrowed by $b$ if $H(v)\neq b$, a loan is open, and the current job origin, if any, or otherwise the vehicle's last or free port, lies in $b$. A renewal keeps $H(v)$ as the lender. The A1--A3 and B1--B3 curves sum these bay-level counts over the group. Fig.~\ref{fig:hotspot} plots rolling pickup, unpicked backlog $U_b(t)$, and net borrowed $L_b(t)$ on A1--A3 and B1--B3; Table~\ref{tab:hotspot} reports the aggregate metrics.
+
+\begin{table}[!t]
+\caption{Origin-hotspot migration, 500-OHT, 100 req/min, five-seed mean (std).}
+\label{tab:hotspot}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & Pickup (s) & P95 (s) & Worst-bay & Empty & Late/Cmd \\
+\midrule
+NIV & 62.446 (1.817) & 158.8 (4.9) & 103.259 (4.467) & 0.333 & N/A \\
+Matched rigid & 85.181 (7.494) & 198.5 (24.9) & 148.100 (34.986) & 0.513 & $0/13{,}827$ \\
+Demand-driven & \textbf{63.043 (1.830)} & 157.1 (3.4) & 110.899 (1.564) & 0.345 & $26/1560$ \\
+DD-R & 69.269 (2.393) & 169.8 (2.4) & 118.676 (4.791) & 0.337 & N/A \\
+DD-C & 56.290 (0.789) & 141.5 (2.8) & 101.912 (4.124) & 0.365 & $58/4268$ \\
+DD-NF & 67.945 (2.222) & 167.9 (3.4) & 119.140 (3.489) & 0.333 & N/A \\
+SL & 85.821 (3.318) & 185.0 (5.0) & 159.232 (4.539) & 0.287 & N/A \\
+DD-PR & 63.290 (2.502) & 157.4 (4.0) & 110.577 (3.219) & 0.339 & $21/1209$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{1pt}
+{\raggedright\scriptsize N/A: no deadline-bearing command. Late/Cmd: deadline-check misses among commands armed after warmup, counted once in the final class. Worst-bay: max of 36 home-fleet means.}
+\end{table}
+
+At 100 requests per minute, demand-driven mean pickup is $63.043$\,s ($1.830$), close to NIV ($62.446$\,s; paired difference $0.597$\,s, std $1.009$, $n=5$ interval $[-0.656,1.850]$, so the means are close but not shown to be equivalent) and below matched rigid ($85.181$\,s; paired difference $-22.139$\,s, std $6.879$). DD-C is faster still ($56.290$\,s; paired difference $6.753$\,s, std $1.467$, interval $[4.931,8.574]$), with a better P95 and worst home-fleet bay, and a slightly lower deadline-check miss rate ($58/4268\approx 1.36$\% versus $26/1560\approx 1.67$\%). All misses occur in converted loaded recalls rather than completed empty returns (converted-subset rates $26/76$ and $58/232$). DD-C issues about $2.7$ times as many deadline-bearing commands, with slightly higher empty-travel ($0.365$ versus $0.345$) and a slower worst zero-fleet bay ($33.978$\,s versus $25.935$\,s). Demand-driven return is retained for that balance rather than as a universally optimal pickup-time policy.
+
+At 80 requests per minute DD-C remains fastest ($48.347$\,s versus demand-driven $54.695$\,s and NIV $55.435$\,s). SL is slower than NIV ($85.821$\,s at 100). Early-recall claims use DD versus DD-R ($69.269$\,s to $63.043$\,s) and DD-C versus DD-NF ($67.945$\,s to $56.290$\,s); Fig.~\ref{fig:hotspot}(b)--(c) show the lending-direction flip after the swap. DD-PR reduces redundant recalls and empty travel under stationary demand ($22.703$\,s, empty-travel $0.177$, and $0/695$ misses at 100 requests per minute). On the migrating hotspot its pickup is close to demand-driven return (paired difference $-0.247$\,s, std $1.120$, interval $[-1.638,1.144]$), with a slightly higher miss rate ($21/1209$).
+
+A fixed-hotspot control never swaps the shares (Fixed-A holds A1--A3 at 35\% and B1--B3 at 5\%; Fixed-B reverses them; 100 requests per minute, five seeds). Under spatial concentration, disabling future-request-based reservation while retaining anticipatory recall improves mean pickup even without hotspot migration (Fixed-A: DD $62.180$\,s ($1.708$) versus DD-C $54.213$\,s ($1.590$); Fixed-B: $66.094$\,s ($1.477$) versus $58.547$\,s ($2.027$)). That contrast does not by itself prove that early recall is valuable. The recall-on versus recall-off comparisons also favor early recall (Fixed-A: DD-R $68.945$\,s ($2.927$) to DD, DD-NF $67.868$\,s ($2.775$) to DD-C; Fixed-B: DD-R $71.698$\,s ($1.255$) to DD, DD-NF $71.052$\,s ($1.133$) to DD-C). A 50\% future-request preview, a deterministic SHA-256 filter on $(\mathrm{seed},\mathrm{rid})$ that thins only the still-future list, leaves the migrating contrasts almost unchanged (DD $62.436$\,s ($1.330$), DD-C $56.134$\,s ($1.570$); paired 50\% minus 100\% intervals include 0). A 0\% preview makes both match DD-NF ($67.945$\,s). The experiment evaluates missing preview information but does not model timing errors or false predictions.
 
 \section{Conclusion}
 
-Look-ahead Contract-Net Lending (LaCNL) is a concrete collaboration mechanism for jurisdictional OHT fleets. On a reduced SMAT2022 layout, after a reservation fix and a look-ahead-without-lending ablation, the lending contract---not look-ahead---accounts for the observed pickup reduction at moderate request rates, with paired mean reductions of 59.8\,s (static) and 49.5\,s (rail-capacity) at 10 requests per minute. A fully shared fleet without a return-home rule remains a tighter bound (Section~\ref{sec:shared}). Intermediate rail-capacity and hold-and-wait checks do not reverse those comparisons, but they are not a full zone-control study, demand is synthetic, and the layout is a 30-OHT public extract rather than a full 500-vehicle fab. The contribution is a collaboration protocol among jurisdictional bay coordinators, not a generic shop-floor AGV scheduler; a tighter demand model and a denser multi-rail congestion study remain as future work.
+Demand-driven contract-net lending assigns work by look-ahead, lends through a contract-net, and commands a return only when the home bay would otherwise go short. On the 500-OHT SMAT2022 LVHM-E extract, a matched-rigid ablation that isolates the return rule shows a $40.3$\%--$52.1$\% pickup reduction at 60 to 100 requests per minute, and empty-travel at 100 requests per minute falls from $0.461$ to $0.201$. NIV remains a slightly faster unrestricted fleet-sharing reference at mid-to-high stationary load. Future-request lookahead can hurt pickup on a stationary mix, while under concentrated or migrating demand anticipatory recall lowers mean pickup, and turning off future-request reservation (DD-C) lowers it further at the cost of more deadline-bearing commands. The demand-driven rule is kept as the proposed protocol for that tradeoff. Limitations include synthetic demand, accurate or only partially visible future-request lists rather than a full forecast-error model, and static shortest-path travel at fab scale rather than conflict-free routing.
 
 \begin{thebibliography}{00}
 \emergencystretch=1.5em
@@ -340,6 +346,12 @@ D. Kopp, M. Hassoun, A. Kalir, and L. M\"{o}nch, ``SMT2020---A Semiconductor Man
 
 \bibitem{SMAT2022repo}
 K. Lee, S. Song, D. Chang, and S. Park, ``SMAT2022,'' GitHub repository. [Online]. Available: \url{https://github.com/kwoo-lee/SMAT2022}
+
+\bibitem{Dong2024}
+X. Dong, X. Zheng, and Y. Song, ``Knowledge Graph-based Optimization of Multi-AGV Cooperative Handling in Flexible Workshops,'' in \emph{Proc. 2024 27th Int. Conf. Computer Supported Cooperative Work in Design (CSCWD)}, Tianjin, China, 2024, pp.~2472--2477, doi:10.1109/cscwd61410.2024.10580387.
+
+\bibitem{Gao2023}
+F. Gao, X. Guo, X. Zheng, and S. Ning, ``Research on AGV Path Planning of Simultaneous Pickup and Delivery with Time Window,'' in \emph{Proc. 2023 26th Int. Conf. Computer Supported Cooperative Work in Design (CSCWD)}, Rio de Janeiro, Brazil, 2023, pp.~1778--1782, doi:10.1109/cscwd57460.2023.10152796.
 
 \end{thebibliography}
 

@@ -1,0 +1,43 @@
+{
+  "unofficial": true,
+  "not_paper_official": true,
+  "horizon_s": 3600.0,
+  "warmup_s": 300.0,
+  "travel": "static",
+  "rates": [
+    20.0,
+    40.0,
+    60.0,
+    80.0,
+    100.0
+  ],
+  "policies": [
+    "nearest_idle",
+    "lend_lookahead",
+    "lend_flex",
+    "lend_demand"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "layout_dir": "/workspace/amhs-cscwd-bay-lending/data/lvhm_e_full",
+  "cache_path": "/workspace/amhs-cscwd-bay-lending/data/lvhm_e_full/sp_cache.pkl",
+  "cache_bytes_start": 247635008,
+  "cache_reused": true,
+  "n_runs_planned": 100,
+  "n_runs_finished": 100,
+  "aborted": null,
+  "seed1_match": true,
+  "seed1_mismatch": null,
+  "peak_rss_kib": 1430944,
+  "mem_available_start_kib": 7431628,
+  "mem_available_min_kib": 5418520,
+  "cell_wall_limit_s": 1200,
+  "cache_bytes_end": 247635008,
+  "wall_s": 333.2935535440047,
+  "n_deadlocks": 0
+}

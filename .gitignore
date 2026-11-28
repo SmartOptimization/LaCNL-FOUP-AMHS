@@ -9,3 +9,6 @@ venv-amhs/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Regenerable 500-OHT all-pairs cache (not in the published tree; layout uses lazy Dijkstra).
+data/lvhm_e_full/sp_cache.pkl

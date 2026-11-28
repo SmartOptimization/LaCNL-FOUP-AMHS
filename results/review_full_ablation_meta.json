@@ -1,0 +1,9 @@
+{
+  "prefix": "review_full_ablation",
+  "layout_dir": "/workspace/amhs-cscwd-bay-lending/data/lvhm_e_full",
+  "horizon_s": 3600.0,
+  "warmup_s": 300.0,
+  "n_cells_written": 75,
+  "elapsed_s": 180.4624543730024,
+  "raw_sha256": "75135491c7c4eb46ae5831cffccd6325c8f8088686f8b364b99b8f59cd351ab3"
+}

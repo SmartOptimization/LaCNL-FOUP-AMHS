@@ -1,0 +1,9 @@
+{
+  "prefix": "review_r6",
+  "layout_dir": "/workspace/amhs-cscwd-bay-lending/data/reduced",
+  "horizon_s": 3600.0,
+  "warmup_s": 300.0,
+  "n_cells_written": 150,
+  "elapsed_s": 4.236157049002941,
+  "raw_sha256": "2962ea3c8e9c555932af01b7250beba2bde327cb621e7e07d8b59286ebb4d48c"
+}

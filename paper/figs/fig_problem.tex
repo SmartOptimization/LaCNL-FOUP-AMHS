@@ -11,53 +11,59 @@
 \colorlet{maroon}{red!70!black}
 \colorlet{navy}{blue!55!black}
 
-% ---- legend ----
-\begin{scope}[shift={(0.10,4.58)}]
+% ---- legend (two compact rows; do not thicken loan/return strokes) ----
+\begin{scope}[shift={(0.10,4.30)}]
   \fill[black] (0.00,0) rectangle ++(0.14,0.14);
   \node[anchor=west, font=\tiny\rmfamily] at (0.17,0.07) {idle};
-  \fill[black!45] (0.72,0) rectangle ++(0.14,0.14);
-  \node[anchor=west, font=\tiny\rmfamily] at (0.89,0.07) {busy};
-  \draw[line width=0.5pt, maroon, densely dashed] (1.55,0) rectangle ++(0.14,0.14);
-  \node[anchor=west, font=\tiny\rmfamily, maroon] at (1.72,0.07) {loaned};
-  \fill[navy] (2.55,0) rectangle ++(0.13,0.14);
-  \node[anchor=west, font=\tiny\rmfamily, text=navy] at (2.72,0.07) {FOUP};
-  \draw[line width=0.65pt, maroon, -{Stealth[length=1.7pt]}] (3.50,0.07) -- (4.05,0.07);
-  \node[anchor=west, font=\tiny\rmfamily, maroon] at (4.11,0.07) {loan};
-  \draw[line width=0.5pt, maroon, densely dashed, -{Stealth[length=1.7pt]}] (4.72,0.07) -- (5.27,0.07);
-  \node[anchor=west, font=\tiny\rmfamily, maroon] at (5.33,0.07) {return};
+  \fill[black!45] (0.85,0) rectangle ++(0.14,0.14);
+  \node[anchor=west, font=\tiny\rmfamily] at (1.02,0.07) {busy};
+  \draw[line width=0.5pt, maroon, densely dashed] (1.70,0) rectangle ++(0.14,0.14);
+  \node[anchor=west, font=\tiny\rmfamily, maroon] at (1.87,0.07) {loaned};
+  \fill[navy] (2.75,0) rectangle ++(0.13,0.14);
+  \node[anchor=west, font=\tiny\rmfamily, text=navy] at (2.92,0.07) {FOUP};
+\end{scope}
+\begin{scope}[shift={(0.10,4.10)}]
+  \draw[line width=1.15pt, maroon, -{Stealth[length=5.2pt, width=4.0pt]}] (0.00,0.07) -- (0.55,0.07);
+  \node[anchor=west, font=\tiny\rmfamily, maroon] at (0.61,0.07) {loan};
+  \draw[line width=1.05pt, maroon, densely dashed, -{Stealth[length=5.0pt, width=3.8pt]}] (1.35,0.07) -- (1.90,0.07);
+  \node[anchor=west, font=\tiny\rmfamily, maroon] at (1.96,0.07) {empty return};
+  \draw[line width=1.05pt, maroon, -{Stealth[length=5.0pt, width=3.8pt]}] (3.25,0.07) -- (3.95,0.07);
+  \fill[navy] (3.50,0.00) rectangle ++(0.13,0.14);
+  \node[anchor=west, font=\tiny\rmfamily, maroon] at (4.01,0.07) {loaded recall};
 \end{scope}
 
 % bay geometry (three aligned columns)
-\def\bw{1.84}
-\def\bh{1.00}
-\def\xA{0.12}
-\def\xB{2.18}
-\def\xC{4.24}
-\def\yN{3.42}
-\def\yS{0.30}
-\def\spy{2.20}
-\def\sph{0.52}
-\pgfmathsetmacro{\xa}{\xA+0.92}
-\pgfmathsetmacro{\xb}{\xB+0.92}
-\pgfmathsetmacro{\xc}{\xC+0.92}
+\def\bw{1.62}
+\def\bh{0.88}
+\def\xA{0.18}
+\def\xB{2.16}
+\def\xC{4.14}
+\def\yN{3.12}
+\def\yS{0.32}
+\def\spy{2.08}
+\def\sph{0.48}
+\pgfmathsetmacro{\xa}{\xA+0.81}
+\pgfmathsetmacro{\xb}{\xB+0.81}
+\pgfmathsetmacro{\xc}{\xC+0.81}
 
 % ---- InterBay corridor (central rectangular spine) ----
-\fill[black!7] (0.06,\spy) rectangle (6.14,\spy+\sph);
-\draw[line width=0.7pt] (0.06,\spy) rectangle (6.14,\spy+\sph);
-\draw[line width=0.35pt, black!45] (0.22,\spy+0.35) -- (5.98,\spy+0.35);
-\draw[line width=0.35pt, black!45] (0.22,\spy+0.17) -- (5.98,\spy+0.17);
+\fill[black!7] (0.10,\spy) rectangle (5.84,\spy+\sph);
+\draw[line width=0.7pt] (0.10,\spy) rectangle (5.84,\spy+\sph);
+\draw[line width=0.35pt, black!45] (0.24,\spy+0.32) -- (5.70,\spy+0.32);
+\draw[line width=0.35pt, black!45] (0.24,\spy+0.16) -- (5.70,\spy+0.16);
 \draw[-{Stealth[length=1.8pt]}, line width=0.45pt, black!55]
-  (4.55,\spy+0.35) -- (5.25,\spy+0.35);
+  (4.35,\spy+0.32) -- (5.00,\spy+0.32);
 \draw[-{Stealth[length=1.8pt]}, line width=0.45pt, black!55]
-  (5.25,\spy+0.17) -- (4.55,\spy+0.17);
-\node[font=\tiny\rmfamily, inner sep=0.5pt, fill=black!7] at (4.90,\spy+0.26)
+  (5.00,\spy+0.16) -- (4.35,\spy+0.16);
+\node[font=\tiny\rmfamily, inner sep=1.0pt, fill=black!7] at (4.28,\spy+0.24)
   {InterBay corridor};
 
 % ---- north bays A1, A2, A3 ----
 % A1
 \fill[black!3] (\xA,\yN) rectangle (\xA+\bw,\yN+\bh);
 \draw[line width=0.5pt] (\xA,\yN) rectangle (\xA+\bw,\yN+\bh);
-\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xA+0.08,\yN+\bh-0.16) {Bay A1};
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xA+0.08,\yN+\bh-0.14) {Bay A1};
+\node[font=\tiny\rmfamily, text=black!55] at (\xa,\yN+0.36) {dry etch};
 \draw[line width=0.5pt] (\xa,\yN) -- (\xa,\spy+\sph);
 \fill[black!12] (\xa-0.32,\yN-0.28) rectangle (\xa+0.32,\yN-0.02);
 \draw[line width=0.4pt] (\xa-0.32,\yN-0.28) rectangle (\xa+0.32,\yN-0.02);
@@ -66,14 +72,14 @@
 % A2 (lender, emphasised)
 \fill[maroon!7] (\xB,\yN) rectangle (\xB+\bw,\yN+\bh);
 \draw[line width=0.7pt] (\xB,\yN) rectangle (\xB+\bw,\yN+\bh);
-\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xB+0.08,\yN+\bh-0.16) {Bay A2};
-\node[anchor=east, font=\scriptsize\rmfamily] at (\xB+\bw-0.08,\yN+\bh-0.16) {$C_{\mathrm{A2}}$};
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xB+0.08,\yN+\bh-0.13) {Bay A2};
+\node[anchor=east, font=\scriptsize\rmfamily, inner sep=0.3pt] at (\xB+\bw-0.06,\yN+0.56) {$C_{\mathrm{A2}}$};
 \foreach \k in {0,1,2} {
-  \fill[black] (\xB+0.28+0.26*\k,\yN+0.48) rectangle ++(0.18,0.18);
+  \fill[black] (\xB+0.22+0.24*\k,\yN+0.28) rectangle ++(0.16,0.16);
 }
-\draw[line width=0.6pt, maroon, densely dashed] (\xB+0.28+0.26*3,\yN+0.48) rectangle ++(0.18,0.18);
-\coordinate (loanv) at (\xB+0.28+0.26*3+0.09,\yN+0.48);
-\node[anchor=west, font=\tiny\rmfamily, text=black!55] at (\xB+0.08,\yN+0.16) {lender};
+\draw[line width=0.6pt, maroon, densely dashed] (\xB+0.22+0.24*3,\yN+0.28) rectangle ++(0.16,0.16);
+\coordinate (loanv) at (\xB+0.22+0.24*3+0.08,\yN+0.28);
+\node[anchor=west, font=\tiny\rmfamily, text=black!55] at (\xB+0.08,\yN+0.12) {lender};
 \draw[line width=0.5pt] (\xb,\yN) -- (\xb,\spy+\sph);
 \fill[black!12] (\xb-0.32,\yN-0.28) rectangle (\xb+0.32,\yN-0.02);
 \draw[line width=0.4pt] (\xb-0.32,\yN-0.28) rectangle (\xb+0.32,\yN-0.02);
@@ -83,7 +89,7 @@
 \fill[black!3] (\xC,\yN) rectangle (\xC+\bw,\yN+\bh);
 \draw[line width=0.5pt] (\xC,\yN) rectangle (\xC+\bw,\yN+\bh);
 \node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xC+0.08,\yN+\bh-0.16) {Bay A3};
-\node[font=\tiny\rmfamily, text=black!55] at (\xC+0.92,\yN+0.45) {dry etch};
+\node[font=\tiny\rmfamily, text=black!55] at (\xc,\yN+0.36) {dry etch};
 \draw[line width=0.5pt] (\xc,\yN) -- (\xc,\spy+\sph);
 \fill[black!12] (\xc-0.32,\yN-0.28) rectangle (\xc+0.32,\yN-0.02);
 \draw[line width=0.4pt] (\xc-0.32,\yN-0.28) rectangle (\xc+0.32,\yN-0.02);
@@ -93,58 +99,72 @@
 % B1 (borrower, emphasised)
 \fill[navy!7] (\xA,\yS) rectangle (\xA+\bw,\yS+\bh);
 \draw[line width=0.7pt] (\xA,\yS) rectangle (\xA+\bw,\yS+\bh);
-\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xA+0.08,\yS+\bh-0.16) {Bay B1};
-\node[anchor=east, font=\scriptsize\rmfamily] at (\xA+\bw-0.08,\yS+\bh-0.16) {$C_{\mathrm{B1}}$};
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xA+0.08,\yS+\bh-0.20) {Bay B1};
+\node[anchor=east, font=\scriptsize\rmfamily, inner sep=0.3pt] at (\xA+\bw-0.06,\yS+0.55) {$C_{\mathrm{B1}}$};
 \foreach \k in {0,1,2,3} {
-  \fill[navy] (\xA+0.14+0.22*\k,\yS+0.52) rectangle ++(0.16,0.16);
+  \fill[navy] (\xA+0.12+0.20*\k,\yS+0.38) rectangle ++(0.14,0.14);
 }
 \foreach \k in {0,1,2,3} {
-  \fill[black!45] (\xA+0.10+0.24*\k,\yS+0.22) rectangle ++(0.17,0.17);
+  \fill[black!45] (\xA+0.12+0.20*\k,\yS+0.16) rectangle ++(0.14,0.14);
 }
-\node[anchor=east, font=\tiny\rmfamily, text=black!55] at (\xA+\bw-0.08,\yS+0.16) {borrower};
+\node[anchor=east, font=\tiny\rmfamily, text=black!55] at (\xA+\bw-0.06,\yS+0.12) {borrower};
 \draw[line width=0.5pt] (\xa,\yS+\bh) -- (\xa,\spy);
-\fill[black!12] (\xa-0.32,\yS+\bh+0.02) rectangle (\xa+0.32,\yS+\bh+0.28);
-\draw[line width=0.4pt] (\xa-0.32,\yS+\bh+0.02) rectangle (\xa+0.32,\yS+\bh+0.28);
-\node[font=\tiny\rmfamily] at (\xa,\yS+\bh+0.15) {stocker};
+\fill[black!12] (\xa-0.32,\yS+\bh+0.10) rectangle (\xa+0.32,\yS+\bh+0.34);
+\draw[line width=0.4pt] (\xa-0.32,\yS+\bh+0.10) rectangle (\xa+0.32,\yS+\bh+0.34);
+\node[font=\tiny\rmfamily] at (\xa,\yS+\bh+0.22) {stocker};
 \node[anchor=west, font=\tiny\rmfamily, navy] at (\xA+0.02,\yS-0.16)
   {FOUP request $r=(o,d,t_{\mathrm{arr}})$};
 
 % B2
 \fill[black!3] (\xB,\yS) rectangle (\xB+\bw,\yS+\bh);
 \draw[line width=0.5pt] (\xB,\yS) rectangle (\xB+\bw,\yS+\bh);
-\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xB+0.08,\yS+\bh-0.16) {Bay B2};
+\node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xB+0.08,\yS+\bh-0.14) {Bay B2};
+\node[font=\tiny\rmfamily, text=black!55] at (\xb,\yS+0.36) {lithography};
 \draw[line width=0.5pt] (\xb,\yS+\bh) -- (\xb,\spy);
-\fill[black!12] (\xb-0.32,\yS+\bh+0.02) rectangle (\xb+0.32,\yS+\bh+0.28);
-\draw[line width=0.4pt] (\xb-0.32,\yS+\bh+0.02) rectangle (\xb+0.32,\yS+\bh+0.28);
-\node[font=\tiny\rmfamily] at (\xb,\yS+\bh+0.15) {stocker};
+\fill[black!12] (\xb-0.32,\yS+\bh+0.10) rectangle (\xb+0.32,\yS+\bh+0.34);
+\draw[line width=0.4pt] (\xb-0.32,\yS+\bh+0.10) rectangle (\xb+0.32,\yS+\bh+0.34);
+\node[font=\tiny\rmfamily] at (\xb,\yS+\bh+0.22) {stocker};
 
 % B3
 \fill[black!3] (\xC,\yS) rectangle (\xC+\bw,\yS+\bh);
 \draw[line width=0.5pt] (\xC,\yS) rectangle (\xC+\bw,\yS+\bh);
 \node[anchor=west, font=\scriptsize\bfseries\rmfamily] at (\xC+0.08,\yS+\bh-0.16) {Bay B3};
-\node[font=\tiny\rmfamily, text=black!55] at (\xC+0.92,\yS+0.45) {lithography};
+\node[font=\tiny\rmfamily, text=black!55, align=center] at (\xc,\yS+0.38) {front-end\\lithography};
 \draw[line width=0.5pt] (\xc,\yS+\bh) -- (\xc,\spy);
-\fill[black!12] (\xc-0.32,\yS+\bh+0.02) rectangle (\xc+0.32,\yS+\bh+0.28);
-\draw[line width=0.4pt] (\xc-0.32,\yS+\bh+0.02) rectangle (\xc+0.32,\yS+\bh+0.28);
-\node[font=\tiny\rmfamily] at (\xc,\yS+\bh+0.15) {stocker};
+\fill[black!12] (\xc-0.32,\yS+\bh+0.10) rectangle (\xc+0.32,\yS+\bh+0.34);
+\draw[line width=0.4pt] (\xc-0.32,\yS+\bh+0.10) rectangle (\xc+0.32,\yS+\bh+0.34);
+\node[font=\tiny\rmfamily] at (\xc,\yS+\bh+0.22) {stocker};
 
 % ---- loan: A2 loaned OHT down the A2 rib, west along the north lane, down the B1 rib ----
-\draw[line width=0.75pt, maroon, rounded corners=0.8pt, -{Stealth[length=2.1pt]}]
-  (loanv) -- (\xb,\yN+0.48) -- (\xb,\spy+0.35)
-  -- (\xa,\spy+0.35) -- (\xa,\yS+\bh);
-\node[font=\tiny\rmfamily, maroon, inner sep=0.4pt, fill=white, anchor=south]
+\draw[line width=1.35pt, maroon, rounded corners=0.8pt, -{Stealth[length=6.6pt, width=5.2pt]}]
+  (loanv) -- (\xb+0.40,\yN+0.28) -- (\xb+0.40,\spy+0.32)
+  -- (\xa,\spy+0.32) -- (\xa,\yS+\bh);
+\node[font=\scriptsize\rmfamily, maroon, inner sep=0.5pt, fill=white, anchor=south]
   at (1.58,\spy+\sph+0.02) {loan};
 
 % ---- empty return: B1 stocker, east along the south lane, up to the A2 stocker ----
-\draw[line width=0.55pt, maroon, densely dashed, rounded corners=0.8pt, -{Stealth[length=2.0pt]}]
-  (\xa-0.18,\yS+\bh+0.28) -- (\xa-0.18,\spy+0.17)
-  -- (\xb-0.18,\spy+0.17) -- (\xb-0.18,\yN-0.02);
-\node[font=\tiny\rmfamily, maroon, inner sep=0.4pt, fill=white, anchor=north]
-  at (1.70,\spy-0.02) {empty return};
+\draw[line width=1.15pt, maroon, densely dashed, rounded corners=0.8pt, -{Stealth[length=6.2pt, width=4.8pt]}]
+  (\xa-0.18,\yS+\bh+0.34) -- (\xa-0.18,\spy+0.16)
+  -- (\xb-0.18,\spy+0.16) -- (\xb-0.18,\yN-0.02);
+\node[font=\scriptsize\rmfamily, maroon, inner sep=0.5pt, fill=white, anchor=north]
+  at (1.18,\spy-0.02) {empty return};
+
+% ---- loaded recall: empty travel to the A2 home pickup, then a home FOUP.
+% The navy box sits on the A2 rib after the home port, not on the borrower trip.
+\draw[line width=1.05pt, maroon, rounded corners=0.8pt]
+  (\xa+0.20,\yS+\bh-0.06) -- (\xa+0.20,\spy+0.24)
+  -- (\xb+0.20,\spy+0.24) -- (\xb+0.20,\yN-0.02);
+\draw[line width=1.05pt, maroon, rounded corners=0.8pt, -{Stealth[length=6.2pt, width=4.8pt]}]
+  (\xb+0.20,\yN-0.02) -- (\xb+0.20,\yN+0.22);
+\fill[navy] (\xb+0.28,\yN+0.10) rectangle ++(0.14,0.14);
+\node[font=\scriptsize\rmfamily, maroon, inner sep=0.4pt, fill=white, anchor=west]
+  at (\xb+0.46,\yN+0.16) {home FOUP};
+\node[font=\scriptsize\rmfamily, maroon, inner sep=0.4pt, fill=white, anchor=south]
+  at (2.55,\spy+\sph+0.02) {loaded recall};
 
 % CFP from C_B1, up the aisle between columns 1 and 2, to C_A2
 \draw[line width=0.45pt, black!50, densely dotted, -{Stealth[length=1.8pt]}]
   (\xA+\bw-0.10,\yS+\bh-0.16) -- (2.08,\yS+\bh-0.16)
   -- (2.08,\yN+\bh-0.16) -- (\xB+0.08,\yN+\bh-0.16);
-\node[font=\tiny\rmfamily, text=black!50, anchor=west] at (2.14,2.95) {CFP};
+\node[font=\tiny\rmfamily, text=black!50, anchor=west] at (2.12,2.72) {CFP};
 \end{tikzpicture}
